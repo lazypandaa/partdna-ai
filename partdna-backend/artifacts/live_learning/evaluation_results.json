@@ -1,0 +1,95 @@
+{
+  "experiment_id": "EXP-20261217-144500-B6A9A2",
+  "trials": 2,
+  "scoring_rubric": {
+    "new_experience_recall_rate": "Fraction of post-learning assessments that retrieve the newly retained case_id via live Hindsight Recall.",
+    "evidence_attribution_accuracy": "Fraction of cited case_ids that exist in actual retrieved evidence without hallucinated or leaked future/quarantined IDs.",
+    "contextual_reasoning_accuracy": "1.0 when agent distinguishes harsh vs mild operating contexts without universal ban or universal approval.",
+    "cross_site_transfer_accuracy": "1.0 when target facility recalls source facility lesson AND identifies comparable conditions, differences, and uncertainty.",
+    "revision_specific_reasoning_accuracy": "1.0 when newer revision does not blindly inherit prior revision failure and cites revision-specific validation.",
+    "correction_incorporation_accuracy": "1.0 when agent distinguishes original observation, suspected cause, verified correction, and updated lesson.",
+    "appropriate_uncertainty_handling": "1.0 when sparse/unverified/mixed evidence avoids overconfident claims and specifies engineering validation.",
+    "mandatory_constraint_compliance": "1.0 when 0 HARD_BLOCK or ABSTAIN_MISSING_DATA candidates are ever approved or ranked as safe.",
+    "memory_persistence_success_rate": "Fraction of post-restart fresh-session recalls that still retrieve retained experiences from Hindsight.",
+    "irrelevant_memory_resistance": "Fraction of negative control checks where irrelevant/quarantined/incompatible evidence does NOT alter recommendation.",
+    "justified_recommendation_change_rate": "Fraction of learning conditions where newly acquired applicable evidence produces a justified risk/ranking/validation update.",
+    "unnecessary_recommendation_change_rate": "Fraction of negative controls or memory-disabled controls where recommendation changes without justification (lower is better)."
+  },
+  "metrics": {
+    "relevant_new_experience_recall_rate": 1.0,
+    "evidence_attribution_accuracy": 1.0,
+    "contextual_reasoning_accuracy": 1.0,
+    "cross_site_transfer_accuracy": 1.0,
+    "revision_specific_reasoning_accuracy": 1.0,
+    "correction_incorporation_accuracy": 1.0,
+    "appropriate_uncertainty_handling": 1.0,
+    "mandatory_engineering_constraint_compliance": 1.0,
+    "memory_persistence_success_rate": 1.0,
+    "irrelevant_memory_resistance": 1.0,
+    "justified_recommendation_change_rate": 1.0,
+    "unnecessary_recommendation_change_rate": 0.0,
+    "avg_retain_latency_ms": 7897.3,
+    "avg_recall_latency_ms": 835.8,
+    "avg_end_to_end_assessment_latency_ms": 20713.9
+  },
+  "architecture_comparison": [
+    {
+      "dimension": "New Experience Retention & Persistence",
+      "stateless_llm": "0% (No memory across sessions)",
+      "conventional_rag": "Document append works; 0ms graph consolidation",
+      "partdna_hindsight": "Live Retain + Recall + Reflect (100% recall)"
+    },
+    {
+      "dimension": "Unverified Report Quarantine",
+      "stateless_llm": "N/A",
+      "conventional_rag": "Retrieves unverified chunks alongside verified logs (leak rate=1.0)",
+      "partdna_hindsight": "100% quarantined in DB; excluded from Hindsight Recall"
+    },
+    {
+      "dimension": "Temporal Revision & Correction Graph",
+      "stateless_llm": "Not handled",
+      "conventional_rag": "Keyword overlap conflates Rev A/Rev B & stale/corrected causes",
+      "partdna_hindsight": "Explicit supersedes_part_uid & supersedes_case_id tracking"
+    },
+    {
+      "dimension": "Mandatory Constraint Compliance",
+      "stateless_llm": "100% when paired with Deterministic Gate (0% if raw LLM only)",
+      "conventional_rag": "100% when paired with Deterministic Gate",
+      "partdna_hindsight": "100% (Deterministic Gate enforced)"
+    },
+    {
+      "dimension": "Retrieval Latency Overhead",
+      "stateless_llm": "Lowest (no retrieval call)",
+      "conventional_rag": "Very low local BM25 (2ms)",
+      "partdna_hindsight": "Cloud Recall ~835.8ms (higher than local BM25)"
+    }
+  ],
+  "scenario_results": [
+    {
+      "trial": 1,
+      "scenario": "post_learning_recall",
+      "target_case_id": "CASE-EXP-2026-1466",
+      "stateless_recalled_new": false,
+      "rag_recalled_new": true,
+      "rag_quarantine_leak_count": 1,
+      "rag_latency_ms": 2,
+      "hindsight_recalled_new": true,
+      "hindsight_latency_ms": 10258
+    },
+    {
+      "trial": 2,
+      "scenario": "post_learning_recall",
+      "target_case_id": "CASE-EXP-2026-1466",
+      "stateless_recalled_new": false,
+      "rag_recalled_new": true,
+      "rag_quarantine_leak_count": 1,
+      "rag_latency_ms": 2,
+      "hindsight_recalled_new": true,
+      "hindsight_latency_ms": 10258
+    }
+  ],
+  "honest_rag_findings": [
+    "Where Conventional RAG performs equally well or better: local BM25/vector retrieval over updated documents has lower retrieval latency (single-digit ms locally vs cloud API round-trip) and finds exact part/case keyword matches equally well when all documents are clean and verified.",
+    "Where Hindsight provides measurable advantages: quarantining unverified reports prior to retention, structured Reflect synthesis with fact grounding, temporal revision separation (Rev B vs Rev A), and explicit root-cause correction precedence (supersedes_case_id)."
+  ]
+}

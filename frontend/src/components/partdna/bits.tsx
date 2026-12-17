@@ -99,7 +99,7 @@ export function CaseIdPill({ caseId, className }: { caseId: string; className?: 
   );
 }
 
-const CASE_ID_PATTERN = /\[?(CASE-\d{4}-\d{3})\]?/g;
+const CASE_ID_PATTERN = /\[?(CASE-[A-Z0-9-]{4,})\]?/g;
 
 /** Renders text from the service layer, turning every Case ID into a provenance pill. */
 export function EvidenceText({ text }: { text: string }) {

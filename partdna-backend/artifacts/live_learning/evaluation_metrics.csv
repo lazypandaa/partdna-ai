@@ -1,0 +1,16 @@
+metric,value
+relevant_new_experience_recall_rate,1.0
+evidence_attribution_accuracy,1.0
+contextual_reasoning_accuracy,1.0
+cross_site_transfer_accuracy,1.0
+revision_specific_reasoning_accuracy,1.0
+correction_incorporation_accuracy,1.0
+appropriate_uncertainty_handling,1.0
+mandatory_engineering_constraint_compliance,1.0
+memory_persistence_success_rate,1.0
+irrelevant_memory_resistance,1.0
+justified_recommendation_change_rate,1.0
+unnecessary_recommendation_change_rate,0.0
+avg_retain_latency_ms,7897.3
+avg_recall_latency_ms,835.8
+avg_end_to_end_assessment_latency_ms,20713.9

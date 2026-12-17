@@ -1,4 +1,7 @@
+import asyncio
+import json
 import logging
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -18,6 +21,14 @@ from app.schemas.api_schemas import (
 
 logger = logging.getLogger(__name__)
 
+PROTECTED_HINDSIGHT_BANKS = frozenset(
+    {
+        "PartDNA",
+        "PartDNA-v1_2-staging",
+        "PartDNA-v1_2-cutoff-2025-11-01",
+    }
+)
+
 
 class HindsightService:
     """
@@ -34,6 +45,7 @@ class HindsightService:
         self.last_retain_status_code: Optional[int] = None
         self.last_retain_error: Optional[str] = None
         self.last_retain_memory_source: str = "quarantined"
+        self.last_recall_telemetry: Dict[str, Any] = {}
 
     @property
     def is_cloud_configured(self) -> bool:
@@ -258,6 +270,9 @@ class HindsightService:
         part_uids: List[str],
         operating_context: OperatingContext,
         organization_id: Optional[str] = None,
+        bank_id: Optional[str] = None,
+        strict_no_db_fallback: bool = False,
+        query_override: Optional[str] = None,
     ) -> Tuple[Dict[str, List[RecalledMemoryItem]], str, Optional[str]]:
         """
         Retrieve relevant verified past cases across facilities for candidate parts.
@@ -268,18 +283,27 @@ class HindsightService:
         Returns (recalled_by_part, memory_source, hindsight_error) where memory_source is
         "hindsight_cloud" or "local_fallback".
         """
-        import json
-
         recalled_by_part: Dict[str, List[RecalledMemoryItem]] = {uid: [] for uid in part_uids}
         target_uid_set = set(part_uids)
         hindsight_error: Optional[str] = None
+        target_bank_id = (bank_id or self.settings.HINDSIGHT_BANK_ID).strip()
+        req_ts = datetime.now(timezone.utc).isoformat()
+        t_start = time.perf_counter()
+        self.last_recall_telemetry = {
+            "bank_id": target_bank_id,
+            "request_timestamp": req_ts,
+            "status_code": None,
+            "raw_results_count": 0,
+            "matched_case_ids": [],
+            "latency_ms": 0,
+        }
 
         if self.is_cloud_configured:
             url = (
                 f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}"
-                f"/v1/default/banks/{self.settings.HINDSIGHT_BANK_ID}/memories/recall"
+                f"/v1/default/banks/{target_bank_id}/memories/recall"
             )
-            query = (
+            query = query_override or (
                 f"Spare part substitution outcomes for {', '.join(part_uids)} under "
                 f"{operating_context.duty_cycle}, {operating_context.ambient_temp_c}C, "
                 f"{operating_context.vibration_level} vibration, {operating_context.required_voltage}V."
@@ -293,9 +317,13 @@ class HindsightService:
                         json={"query": query, "budget": "mid"},
                         headers=self._headers(),
                     )
+                latency_ms = int((time.perf_counter() - t_start) * 1000)
+                self.last_recall_telemetry["status_code"] = resp.status_code
+                self.last_recall_telemetry["latency_ms"] = latency_ms
                 if resp.status_code < 300:
                     payload = resp.json() if resp.content else {}
                     raw_results = payload.get("results") or []
+                    self.last_recall_telemetry["raw_results_count"] = len(raw_results)
                     best_by_case: Dict[str, Tuple[int, RecalledMemoryItem]] = {}
 
                     for fact in raw_results:
@@ -380,25 +408,27 @@ class HindsightService:
                             key=lambda m: (m.context_match_score, m.date),
                             reverse=True,
                         )
+                    self.last_recall_telemetry["matched_case_ids"] = sorted(best_by_case.keys())
                     return recalled_by_part, "hindsight_cloud", None
 
                 hindsight_error = f"HTTP {resp.status_code}: {resp.text[:300]}"
                 logger.warning(
                     "Hindsight cloud recall returned %s; falling back=%s.",
                     hindsight_error,
-                    not self.settings.STRICT_LIVE_MODE,
+                    not (self.settings.STRICT_LIVE_MODE or strict_no_db_fallback),
                 )
             except Exception as exc:
+                self.last_recall_telemetry["latency_ms"] = int((time.perf_counter() - t_start) * 1000)
                 hindsight_error = str(exc)
                 logger.warning(
                     "Hindsight cloud recall failed (%s); falling back=%s.",
                     hindsight_error,
-                    not self.settings.STRICT_LIVE_MODE,
+                    not (self.settings.STRICT_LIVE_MODE or strict_no_db_fallback),
                 )
         else:
             hindsight_error = "HINDSIGHT_API_KEY not configured."
 
-        if self.settings.STRICT_LIVE_MODE:
+        if self.settings.STRICT_LIVE_MODE or strict_no_db_fallback:
             return recalled_by_part, "local_fallback", hindsight_error
 
         stmt = (
@@ -557,4 +587,380 @@ class HindsightService:
                 await client.delete(url, headers=self._headers())
         except Exception as exc:
             logger.warning("Hindsight bank reset skipped/failed: %s", exc)
+
+    # ------------------------------------------------------------------
+    # Live Learning Experiment Isolation & Tracked Hindsight Operations
+    # ------------------------------------------------------------------
+
+    async def ensure_bank(
+        self,
+        bank_id: str,
+        name: Optional[str] = None,
+        background: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Create or ensure an isolated Hindsight memory bank exists."""
+        if not self.is_cloud_configured:
+            return {
+                "success": False,
+                "bank_id": bank_id,
+                "error": "HINDSIGHT_API_KEY not configured.",
+            }
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/v1/default/banks/{bank_id}"
+        body: Dict[str, Any] = {"name": name or bank_id}
+        if background:
+            body["background"] = background
+        t0 = time.perf_counter()
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.put(url, json=body, headers=self._headers())
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        if resp.status_code < 300:
+            data = resp.json() if resp.content else {}
+            return {
+                "success": True,
+                "bank_id": bank_id,
+                "status_code": resp.status_code,
+                "latency_ms": latency_ms,
+                "profile": data,
+            }
+        return {
+            "success": False,
+            "bank_id": bank_id,
+            "status_code": resp.status_code,
+            "latency_ms": latency_ms,
+            "error": f"HTTP {resp.status_code}: {resp.text[:300]}",
+        }
+
+    async def delete_experiment_bank(self, bank_id: str) -> Dict[str, Any]:
+        """
+        Safely delete ONLY an isolated experiment bank (`partdna-exp-*`).
+        Strictly refuses to delete protected production/staging banks.
+        """
+        if bank_id in PROTECTED_HINDSIGHT_BANKS or not bank_id.startswith("partdna-exp-"):
+            raise ValueError(
+                f"Refusing to delete non-experiment or protected bank '{bank_id}'."
+            )
+        if not self.is_cloud_configured:
+            return {"success": False, "bank_id": bank_id, "error": "HINDSIGHT_API_KEY not configured."}
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/v1/default/banks/{bank_id}"
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.delete(url, headers=self._headers())
+        return {
+            "success": resp.status_code < 300,
+            "bank_id": bank_id,
+            "status_code": resp.status_code,
+            "response": resp.json() if resp.content and resp.status_code < 300 else resp.text[:300],
+        }
+
+    async def get_bank_stats(self, bank_id: str) -> Dict[str, Any]:
+        """Fetch live Hindsight stats for a specific bank."""
+        if not self.is_cloud_configured:
+            return {"bank_id": bank_id, "configured": False}
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/v1/default/banks/{bank_id}/stats"
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(url, headers=self._headers())
+            if resp.status_code < 300:
+                return {"bank_id": bank_id, "status_code": resp.status_code, **(resp.json() or {})}
+            return {"bank_id": bank_id, "status_code": resp.status_code, "error": resp.text[:250]}
+        except Exception as exc:
+            return {"bank_id": bank_id, "error": str(exc)}
+
+    async def get_operation_status(self, bank_id: str, operation_id: str) -> Dict[str, Any]:
+        """Query Hindsight async operation status without fabricating any state."""
+        url = (
+            f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}"
+            f"/v1/default/banks/{bank_id}/operations/{operation_id}"
+        )
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(url, headers=self._headers())
+        data = resp.json() if resp.content else {}
+        return {
+            "status_code": resp.status_code,
+            **data,
+        }
+
+    async def list_memories_for_case(self, bank_id: str, case_id: str) -> List[Dict[str, Any]]:
+        """Inspect actual stored memories in Hindsight matching a case_id."""
+        if not self.is_cloud_configured:
+            return []
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/v1/default/banks/{bank_id}/memories/list"
+        try:
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                resp = await client.get(url, params={"q": case_id, "limit": 50}, headers=self._headers())
+            if resp.status_code >= 300:
+                return []
+            data = resp.json() if resp.content else {}
+            items = data.get("items") or []
+            matched = []
+            for it in items:
+                meta = it.get("metadata") or {}
+                if meta.get("case_id") == case_id or it.get("document_id") == case_id or case_id in (it.get("text") or ""):
+                    matched.append(
+                        {
+                            "memory_id": it.get("id"),
+                            "document_id": it.get("document_id"),
+                            "fact_type": it.get("type") or it.get("fact_type"),
+                            "text": it.get("text"),
+                            "metadata": meta,
+                        }
+                    )
+            return matched
+        except Exception as exc:
+            logger.warning("list_memories_for_case failed: %s", exc)
+            return []
+
+    async def retain_items_tracked(
+        self,
+        bank_id: str,
+        items: List[Dict[str, Any]],
+        experience_id: str,
+        case_id: str,
+        async_mode: bool = False,
+        operation_id: Optional[str] = None,
+        simulate_failure: bool = False,
+        poll_timeout_s: float = 45.0,
+    ) -> Dict[str, Any]:
+        """
+        Execute an actual Hindsight Retain request against `bank_id` and capture real
+        API operation metadata, async polling completion (if async_mode=True), and stored memory references.
+        Never fabricates operation identifiers.
+        """
+        req_ts = datetime.now(timezone.utc).isoformat()
+        t0 = time.perf_counter()
+
+        if simulate_failure:
+            return {
+                "success": False,
+                "bank_id": bank_id,
+                "experience_id": experience_id,
+                "case_id": case_id,
+                "request_timestamp": req_ts,
+                "response_status": 503,
+                "operation_id": operation_id,
+                "completion_status": "failed",
+                "retained_memory_references": [],
+                "latency_ms": int((time.perf_counter() - t0) * 1000),
+                "error": "Simulated Hindsight Retain failure (safe retry verification).",
+                "raw_response": None,
+            }
+
+        if not self.is_cloud_configured:
+            return {
+                "success": False,
+                "bank_id": bank_id,
+                "experience_id": experience_id,
+                "case_id": case_id,
+                "request_timestamp": req_ts,
+                "response_status": None,
+                "operation_id": None,
+                "completion_status": "failed",
+                "retained_memory_references": [],
+                "latency_ms": int((time.perf_counter() - t0) * 1000),
+                "error": "HINDSIGHT_API_KEY not configured.",
+                "raw_response": None,
+            }
+
+        # Hindsight supports idempotent client-supplied UUID operation_id on async retain
+        body: Dict[str, Any] = {
+            "items": items,
+            "async": async_mode,
+        }
+        if operation_id:
+            body["operation_id"] = operation_id
+
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/v1/default/banks/{bank_id}/memories"
+        try:
+            async with httpx.AsyncClient(timeout=max(30.0, self.settings.HINDSIGHT_TIMEOUT_SECONDS)) as client:
+                resp = await client.post(url, json=body, headers=self._headers())
+            data = resp.json() if resp.content else {}
+            if resp.status_code >= 300:
+                return {
+                    "success": False,
+                    "bank_id": bank_id,
+                    "experience_id": experience_id,
+                    "case_id": case_id,
+                    "request_timestamp": req_ts,
+                    "response_status": resp.status_code,
+                    "operation_id": operation_id,
+                    "completion_status": "failed",
+                    "retained_memory_references": [],
+                    "latency_ms": int((time.perf_counter() - t0) * 1000),
+                    "error": f"HTTP {resp.status_code}: {resp.text[:300]}",
+                    "raw_response": data or resp.text[:300],
+                }
+
+            returned_op_id = data.get("operation_id") or (
+                data.get("operation_ids", [None])[0]
+                if isinstance(data.get("operation_ids"), list)
+                else None
+            )
+            completion_status = "completed" if data.get("success") and not data.get("async") else "pending"
+            poll_history: List[Dict[str, Any]] = []
+
+            if data.get("async") and returned_op_id:
+                deadline = time.perf_counter() + poll_timeout_s
+                while time.perf_counter() < deadline:
+                    op_res = await self.get_operation_status(bank_id, returned_op_id)
+                    op_status = str(op_res.get("status") or "unknown")
+                    poll_history.append(
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "status": op_status,
+                        }
+                    )
+                    if op_status in {"completed", "failed", "cancelled", "not_found"}:
+                        completion_status = op_status
+                        break
+                    await asyncio.sleep(1.5)
+
+            refs = await self.list_memories_for_case(bank_id, case_id) if completion_status == "completed" else []
+            latency_ms = int((time.perf_counter() - t0) * 1000)
+
+            return {
+                "success": completion_status == "completed",
+                "bank_id": bank_id,
+                "experience_id": experience_id,
+                "case_id": case_id,
+                "request_timestamp": req_ts,
+                "response_status": resp.status_code,
+                "operation_id": returned_op_id,
+                "completion_status": completion_status,
+                "retained_memory_references": refs,
+                "poll_history": poll_history,
+                "latency_ms": latency_ms,
+                "error": None if completion_status == "completed" else f"Operation ended with status={completion_status}",
+                "raw_response": data,
+            }
+        except Exception as exc:
+            return {
+                "success": False,
+                "bank_id": bank_id,
+                "experience_id": experience_id,
+                "case_id": case_id,
+                "request_timestamp": req_ts,
+                "response_status": None,
+                "operation_id": operation_id,
+                "completion_status": "failed",
+                "retained_memory_references": [],
+                "latency_ms": int((time.perf_counter() - t0) * 1000),
+                "error": str(exc),
+                "raw_response": None,
+            }
+
+    async def verify_retrievable(
+        self,
+        bank_id: str,
+        case_id: str,
+        query: str,
+    ) -> Dict[str, Any]:
+        """Verify via live Hindsight Recall that `case_id` is actually retrievable."""
+        t0 = time.perf_counter()
+        if not self.is_cloud_configured:
+            return {
+                "retrievable": False,
+                "bank_id": bank_id,
+                "case_id": case_id,
+                "latency_ms": 0,
+                "matched_facts": [],
+                "error": "HINDSIGHT_API_KEY not configured.",
+            }
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/v1/default/banks/{bank_id}/memories/recall"
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.post(
+                    url,
+                    json={"query": query, "budget": "mid"},
+                    headers=self._headers(),
+                )
+            latency_ms = int((time.perf_counter() - t0) * 1000)
+            data = resp.json() if resp.content else {}
+            results = data.get("results") or []
+            matched = [
+                {
+                    "id": r.get("id"),
+                    "document_id": r.get("document_id"),
+                    "type": r.get("type"),
+                    "text": r.get("text"),
+                    "metadata": r.get("metadata") or {},
+                }
+                for r in results
+                if (r.get("metadata") or {}).get("case_id") == case_id
+                or r.get("document_id") == case_id
+                or case_id in (r.get("text") or "")
+            ]
+            return {
+                "retrievable": len(matched) > 0,
+                "bank_id": bank_id,
+                "case_id": case_id,
+                "status_code": resp.status_code,
+                "latency_ms": latency_ms,
+                "total_recalled": len(results),
+                "matched_facts": matched,
+                "error": None if resp.status_code < 300 else f"HTTP {resp.status_code}",
+            }
+        except Exception as exc:
+            return {
+                "retrievable": False,
+                "bank_id": bank_id,
+                "case_id": case_id,
+                "latency_ms": int((time.perf_counter() - t0) * 1000),
+                "matched_facts": [],
+                "error": str(exc),
+            }
+
+    async def reflect_on_query(
+        self,
+        bank_id: str,
+        query: str,
+        context: Optional[str] = None,
+        budget: str = "mid",
+    ) -> Dict[str, Any]:
+        """Run an actual Hindsight Reflect operation with grounded facts included."""
+        req_ts = datetime.now(timezone.utc).isoformat()
+        t0 = time.perf_counter()
+        if not self.is_cloud_configured:
+            return {
+                "success": False,
+                "bank_id": bank_id,
+                "request_timestamp": req_ts,
+                "latency_ms": 0,
+                "text": "",
+                "based_on": None,
+                "error": "HINDSIGHT_API_KEY not configured.",
+            }
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/v1/default/banks/{bank_id}/reflect"
+        payload: Dict[str, Any] = {
+            "query": query,
+            "budget": budget,
+            "include": {"facts": {}},
+        }
+        if context:
+            payload["context"] = context
+        try:
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                resp = await client.post(url, json=payload, headers=self._headers())
+            latency_ms = int((time.perf_counter() - t0) * 1000)
+            data = resp.json() if resp.content else {}
+            return {
+                "success": resp.status_code < 300,
+                "bank_id": bank_id,
+                "request_timestamp": req_ts,
+                "status_code": resp.status_code,
+                "latency_ms": latency_ms,
+                "text": data.get("text", ""),
+                "based_on": data.get("based_on"),
+                "usage": data.get("usage"),
+                "error": None if resp.status_code < 300 else f"HTTP {resp.status_code}: {resp.text[:250]}",
+            }
+        except Exception as exc:
+            return {
+                "success": False,
+                "bank_id": bank_id,
+                "request_timestamp": req_ts,
+                "latency_ms": int((time.perf_counter() - t0) * 1000),
+                "text": "",
+                "based_on": None,
+                "error": str(exc),
+            }
+
 

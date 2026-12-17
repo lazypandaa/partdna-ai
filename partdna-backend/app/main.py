@@ -4,6 +4,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.live_learning_routes import router as live_learning_router
 from app.api.routes import router as api_router
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal, init_db
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(api_router)
+    app.include_router(live_learning_router)
     return app
 
 

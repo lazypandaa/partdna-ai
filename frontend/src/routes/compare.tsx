@@ -24,6 +24,7 @@ import {
   StatusBadge,
   type Tone,
 } from "@/components/partdna/bits";
+import { LiveLearningLab } from "@/components/partdna/live-learning-lab";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { partdnaApi } from "@/services/partdnaApi";
@@ -291,6 +292,7 @@ function ComparePage() {
     <Tabs defaultValue="comparison" className="space-y-5">
       <TabsList>
         <TabsTrigger value="comparison">Comparison</TabsTrigger>
+        <TabsTrigger value="live-lab">Live Learning Lab</TabsTrigger>
         <TabsTrigger value="impact">Business Impact</TabsTrigger>
         <TabsTrigger value="eval">Evaluation Results</TabsTrigger>
       </TabsList>
@@ -407,6 +409,10 @@ function ComparePage() {
           </div>
         </div>
       )}
+      </TabsContent>
+
+      <TabsContent value="live-lab">
+        <LiveLearningLab />
       </TabsContent>
 
       <TabsContent value="impact">

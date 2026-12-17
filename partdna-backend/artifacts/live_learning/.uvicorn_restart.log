@@ -1,0 +1,17 @@
+INFO:     Started server process [19016]
+INFO:     Waiting for application startup.
+2026-12-17 20:19:15,482 | INFO | app.main | Starting PartDNA AI Backend (development)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:65410 (Press CTRL+C to quit)
+INFO:     127.0.0.1:65414 - "GET /openapi.json HTTP/1.1" 200 OK
+2026-12-17 20:19:16,969 | INFO | httpx | HTTP Request: POST https://api.hindsight.ai/v1/default/banks/partdna-exp-b6a9a2-active/memories/recall "HTTP/1.1 200 OK"
+2026-12-17 20:19:25,385 | INFO | httpx | HTTP Request: POST https://api.hindsight.ai/v1/default/banks/partdna-exp-b6a9a2-active/reflect "HTTP/1.1 200 OK"
+2026-12-17 20:19:25,605 | INFO | httpx | HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 404 Not Found"
+2026-12-17 20:19:25,606 | WARNING | app.services.llm_service | Groq synthesis failed | model=qwen/qwen3-32b | groq_key_slot=1 | attempt=1 | status=404 | error_type=NotFoundError | latency_ms=207
+2026-12-17 20:19:25,703 | INFO | httpx | HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-17 20:19:25,704 | WARNING | app.services.llm_service | Groq synthesis failed | model=openai/gpt-oss-120b | groq_key_slot=1 | attempt=1 | status=429 | error_type=RateLimitError | latency_ms=94
+2026-12-17 20:19:25,801 | INFO | httpx | HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-17 20:19:25,802 | INFO | groq._base_client | Retrying request to /openai/v1/chat/completions in 18.000000 seconds
+2026-12-17 20:19:46,893 | INFO | httpx | HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-17 20:19:46,900 | INFO | app.services.llm_service | Groq synthesis succeeded | model=openai/gpt-oss-120b | groq_key_slot=2 | attempt=1 | latency_ms=21192
+INFO:     127.0.0.1:65415 - "POST /api/v1/experiments/EXP-20261217-144500-B6A9A2/assessments HTTP/1.1" 200 OK

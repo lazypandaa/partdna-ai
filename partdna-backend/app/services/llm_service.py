@@ -68,7 +68,7 @@ class LLMService:
         all_text = output.reflection_summary + " " + " ".join(
             c.memory_summary for c in output.candidate_summaries
         )
-        cited_ids = set(re.findall(r"CASE-\d{4}-\d{3,}", all_text))
+        cited_ids = set(re.findall(r"CASE-[A-Z0-9-]{4,}", all_text))
         return cited_ids.issubset(valid_case_ids)
 
     @staticmethod
@@ -269,89 +269,107 @@ class LLMService:
             indent=2,
         )
 
-        # Rotate across configured Groq API key slots (1 -> 2 -> 3) on 429/quota/auth/5xx/timeout errors.
-        for slot_idx, api_key in enumerate(keys, start=1):
-            client = AsyncGroq(
-                api_key=api_key,
-                timeout=self.settings.GROQ_TIMEOUT_SECONDS,
-            )
-            for attempt in range(1, 3):
-                t0 = time.perf_counter()
-                try:
-                    kwargs: Dict[str, Any] = {
-                        "model": self.settings.GROQ_MODEL,
-                        "temperature": 0.1,
-                        "max_tokens": 1500,
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": user_prompt},
-                        ],
-                    }
-                    if "gpt-oss" in self.settings.GROQ_MODEL.lower():
-                        kwargs["reasoning_effort"] = "low"
-                    response = await client.chat.completions.create(**kwargs)
-                    latency_ms = int((time.perf_counter() - t0) * 1000)
-                    raw = response.choices[0].message.content or ""
-                    cleaned = self._strip_thinking_and_fences(raw)
-                    parsed = LLMSynthesisOutput.model_validate_json(cleaned)
+        # Rotate across configured Groq models and API key slots on 404/429/quota/auth/5xx/timeout errors.
+        candidate_models: List[str] = []
+        for m in [self.settings.GROQ_MODEL, "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]:
+            if m and m not in candidate_models:
+                candidate_models.append(m)
 
-                    if not self._validate_case_citations(parsed, valid_case_ids):
-                        raise ValueError("LLM cited a case_id not present in recalled memories.")
+        for active_model in candidate_models:
+            for slot_idx, api_key in enumerate(keys, start=1):
+                client = AsyncGroq(
+                    api_key=api_key,
+                    timeout=self.settings.GROQ_TIMEOUT_SECONDS,
+                )
+                model_missing = False
+                for attempt in range(1, 3):
+                    t0 = time.perf_counter()
+                    try:
+                        kwargs: Dict[str, Any] = {
+                            "model": active_model,
+                            "temperature": 0.1,
+                            "max_tokens": 1500,
+                            "messages": [
+                                {"role": "system", "content": system_prompt},
+                                {"role": "user", "content": user_prompt},
+                            ],
+                        }
+                        if "gpt-oss" in active_model.lower():
+                            kwargs["reasoning_effort"] = "low"
+                        response = await client.chat.completions.create(**kwargs)
+                        latency_ms = int((time.perf_counter() - t0) * 1000)
+                        raw = response.choices[0].message.content or ""
+                        cleaned = self._strip_thinking_and_fences(raw)
+                        parsed = LLMSynthesisOutput.model_validate_json(cleaned)
 
-                    logger.info(
-                        "Groq synthesis succeeded | groq_key_slot=%d | attempt=%d | latency_ms=%d",
-                        slot_idx,
-                        attempt,
-                        latency_ms,
-                    )
+                        if not self._validate_case_citations(parsed, valid_case_ids):
+                            raise ValueError("LLM cited a case_id not present in recalled memories.")
 
-                    by_uid = {c.part_uid: c.memory_summary for c in parsed.candidate_summaries}
-                    merged = [
-                        CandidateSummaryLLM(
-                            part_uid=p.part_uid,
-                            memory_summary=by_uid.get(
-                                p.part_uid,
-                                next(
-                                    c.memory_summary
-                                    for c in fallback.candidate_summaries
-                                    if c.part_uid == p.part_uid
-                                ),
-                            ),
+                        logger.info(
+                            "Groq synthesis succeeded | model=%s | groq_key_slot=%d | attempt=%d | latency_ms=%d",
+                            active_model,
+                            slot_idx,
+                            attempt,
+                            latency_ms,
                         )
-                        for p in parts
-                    ]
-                    return LLMSynthesisOutput(
-                        reflection_summary=parsed.reflection_summary,
-                        candidate_summaries=merged,
-                        response_source="groq_live",
-                        llm_model=self.settings.GROQ_MODEL,
-                    )
-                except Exception as exc:
-                    latency_ms = int((time.perf_counter() - t0) * 1000)
-                    status_code = getattr(exc, "status_code", None)
-                    err_type = type(exc).__name__
-                    err_msg = str(exc).lower()
-                    is_key_or_quota_error = (
-                        status_code in {401, 403, 429, 500, 502, 503, 504}
-                        or "rate_limit" in err_msg
-                        or "rate limit" in err_msg
-                        or "quota" in err_msg
-                        or "429" in err_msg
-                        or "tokens per" in err_msg
-                        or "timeout" in err_msg
-                        or "timed out" in err_msg
-                    )
-                    logger.warning(
-                        "Groq synthesis failed | groq_key_slot=%d | attempt=%d | status=%s | error_type=%s | latency_ms=%d",
-                        slot_idx,
-                        attempt,
-                        status_code,
-                        err_type,
-                        latency_ms,
-                    )
-                    if is_key_or_quota_error:
-                        # Immediately rotate to the next Groq API key slot
-                        break
+
+                        by_uid = {c.part_uid: c.memory_summary for c in parsed.candidate_summaries}
+                        merged = [
+                            CandidateSummaryLLM(
+                                part_uid=p.part_uid,
+                                memory_summary=by_uid.get(
+                                    p.part_uid,
+                                    next(
+                                        c.memory_summary
+                                        for c in fallback.candidate_summaries
+                                        if c.part_uid == p.part_uid
+                                    ),
+                                ),
+                            )
+                            for p in parts
+                        ]
+                        return LLMSynthesisOutput(
+                            reflection_summary=parsed.reflection_summary,
+                            candidate_summaries=merged,
+                            response_source="groq_live",
+                            llm_model=active_model,
+                        )
+                    except Exception as exc:
+                        latency_ms = int((time.perf_counter() - t0) * 1000)
+                        status_code = getattr(exc, "status_code", None)
+                        err_type = type(exc).__name__
+                        err_msg = str(exc).lower()
+                        is_model_missing = (
+                            status_code == 404
+                            or "model_not_found" in err_msg
+                            or "does not exist" in err_msg
+                        )
+                        is_key_or_quota_error = (
+                            status_code in {401, 403, 429, 500, 502, 503, 504}
+                            or "rate_limit" in err_msg
+                            or "rate limit" in err_msg
+                            or "quota" in err_msg
+                            or "429" in err_msg
+                            or "tokens per" in err_msg
+                            or "timeout" in err_msg
+                            or "timed out" in err_msg
+                        )
+                        logger.warning(
+                            "Groq synthesis failed | model=%s | groq_key_slot=%d | attempt=%d | status=%s | error_type=%s | latency_ms=%d",
+                            active_model,
+                            slot_idx,
+                            attempt,
+                            status_code,
+                            err_type,
+                            latency_ms,
+                        )
+                        if is_model_missing:
+                            model_missing = True
+                            break
+                        if is_key_or_quota_error:
+                            break
+                if model_missing:
+                    break
 
         logger.warning("All configured Groq key slots failed; using deterministic template fallback.")
         return fallback
