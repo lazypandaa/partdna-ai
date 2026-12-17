@@ -66,7 +66,7 @@ class LiveExperimentAssessment(Base):
     )
     session_id: Mapped[str] = mapped_column(String(64), nullable=False)
     stage: Mapped[str] = mapped_column(String(64), nullable=False)
-    condition: Mapped[str] = mapped_column(String(64), nullable=False)
+    condition: Mapped[str] = mapped_column(String(200), nullable=False)
     memory_bank_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     memory_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     request_json: Mapped[dict] = mapped_column(JSONType, nullable=False, default=dict)

@@ -91,4 +91,13 @@ async def init_db() -> None:
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        if conn.dialect.name == "postgresql":
+            try:
+                await conn.exec_driver_sql(
+                    "ALTER TABLE live_experiment_assessments "
+                    "ALTER COLUMN condition TYPE VARCHAR(200)"
+                )
+            except Exception:
+                # Non-fatal if column is already altered or role lacks DDL ALTER rights
+                pass
 

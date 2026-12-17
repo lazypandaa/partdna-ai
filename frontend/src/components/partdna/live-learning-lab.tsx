@@ -125,7 +125,7 @@ export function LiveLearningLab() {
         const found = list.find((e) => e.experiment_id === selectId);
         if (found) setActiveExp(found);
       } else if (list.length > 0 && !activeExp) {
-        setActiveExp(list[0] ?? null);
+        setActiveExp(list.find((e) => e.status !== "CLEANED_UP") ?? list[0] ?? null);
       }
     } catch {
       // Backend might be offline during isolated frontend tests
@@ -608,6 +608,13 @@ export function LiveLearningLab() {
             </div>
           </div>
         )}
+        {activeExp && activeExp.status === "CLEANED_UP" && (
+          <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+            This experiment&apos;s temporary Hindsight banks have been cleaned up (`CLEANED_UP`).
+            Select another active experiment or click <strong>New Experiment</strong> to run live
+            assessments and ablations.
+          </div>
+        )}
       </Panel>
 
       {activeExp && (
@@ -833,7 +840,11 @@ export function LiveLearningLab() {
                   </label>
                 </div>
 
-                <Button type="submit" disabled={Boolean(busyAction)} className="w-full">
+                <Button
+                  type="submit"
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
+                  className="w-full"
+                >
                   {busyAction === "Submitting & retaining experience" ? (
                     <Loader2 className="animate-spin" />
                   ) : (
@@ -901,40 +912,61 @@ export function LiveLearningLab() {
                 2. Independent Reassessment, Ablation &amp; Generalization Tests
               </h3>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Button onClick={handlePostLearning} disabled={Boolean(busyAction)}>
-                  <BrainCircuit /> Independent Reassessment
-                </Button>
-                <Button variant="outline" onClick={handleAblation} disabled={Boolean(busyAction)}>
-                  <Layers /> Run 4-Condition Ablation (A–D)
-                </Button>
-                <Button variant="outline" onClick={handleCrossSite} disabled={Boolean(busyAction)}>
-                  <GitBranch /> Cross-Site Transfer (FAC-ALPHA)
+                <Button
+                  className="h-auto min-h-9 whitespace-normal py-2 text-xs leading-tight"
+                  onClick={handlePostLearning}
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
+                >
+                  <BrainCircuit className="shrink-0" /> Independent Reassessment
                 </Button>
                 <Button
                   variant="outline"
+                  className="h-auto min-h-9 whitespace-normal py-2 text-xs leading-tight"
+                  onClick={handleAblation}
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
+                >
+                  <Layers className="shrink-0" /> Run 4-Condition Ablation (A–D)
+                </Button>
+                <Button
+                  variant="outline"
+                  className="h-auto min-h-9 whitespace-normal py-2 text-xs leading-tight"
+                  onClick={handleCrossSite}
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
+                >
+                  <GitBranch className="shrink-0" /> Cross-Site Transfer (FAC-ALPHA)
+                </Button>
+                <Button
+                  variant="outline"
+                  className="h-auto min-h-9 whitespace-normal py-2 text-xs leading-tight"
                   onClick={handleContextSpecific}
-                  disabled={Boolean(busyAction)}
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
                 >
-                  <ShieldCheck /> Context-Specific (Harsh vs Mild)
+                  <ShieldCheck className="shrink-0" /> Context-Specific (Harsh vs Mild)
                 </Button>
                 <Button
                   variant="outline"
+                  className="h-auto min-h-9 whitespace-normal py-2 text-xs leading-tight"
                   onClick={handleCorrectedKnowledge}
-                  disabled={Boolean(busyAction)}
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
                 >
-                  <AlertTriangle /> Corrected Knowledge Test
+                  <AlertTriangle className="shrink-0" /> Corrected Knowledge Test
                 </Button>
                 <Button
                   variant="outline"
+                  className="h-auto min-h-9 whitespace-normal py-2 text-xs leading-tight"
                   onClick={handlePersistenceCheck}
-                  disabled={Boolean(busyAction)}
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
                 >
-                  <Database /> Verify Session Persistence
+                  <Database className="shrink-0" /> Verify Session Persistence
                 </Button>
               </div>
 
               <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-                <Button variant="secondary" onClick={handleFairEvaluate} disabled={Boolean(busyAction)}>
+                <Button
+                  variant="secondary"
+                  onClick={handleFairEvaluate}
+                  disabled={Boolean(busyAction) || activeExp.status === "CLEANED_UP"}
+                >
                   <Activity /> Run Stateless vs RAG vs Hindsight Eval
                 </Button>
                 <Button variant="outline" onClick={handleDownloadEvidence} disabled={Boolean(busyAction)}>

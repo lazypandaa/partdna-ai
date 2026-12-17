@@ -280,6 +280,7 @@ class LLMService:
                 client = AsyncGroq(
                     api_key=api_key,
                     timeout=self.settings.GROQ_TIMEOUT_SECONDS,
+                    max_retries=0,
                 )
                 model_missing = False
                 for attempt in range(1, 3):

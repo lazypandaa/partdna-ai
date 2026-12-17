@@ -1056,9 +1056,12 @@ class LiveLearningService:
 
         session_id = f"SESS-{uuid.uuid4().hex[:8].upper()}"
         assessment_id = f"ASM-{uuid.uuid4().hex[:8].upper()}"
-        condition = condition_label or (
-            f"{request.stage}:{'memory_on:' + request.bank_role if request.memory_enabled else 'memory_off'}"
-        )
+        condition = (
+            condition_label
+            or (
+                f"{request.stage}:{'memory_on:' + request.bank_role if request.memory_enabled else 'memory_off'}"
+            )
+        )[:64]
 
         t_total = time.perf_counter()
         steps: List[InvestigationStep] = []
@@ -1564,10 +1567,10 @@ class LiveLearningService:
         new_case_ids = {x.case_id for x in exps}
 
         specs = [
-            ("A", "Hindsight ON before new experience retention (baseline bank)", True, "baseline", "ablation_a_before_retain"),
-            ("B", "Hindsight OFF after new experience retention (stateless)", False, "active", "ablation_b_memory_off"),
-            ("C", "Hindsight ON after new experience retention (active bank)", True, "active", "ablation_c_memory_on"),
-            ("D", "Hindsight ON using isolated control bank without new experience", True, "control", "ablation_d_isolated_control"),
+            ("A", "Hindsight ON before retain (baseline)", True, "baseline", "ablation_a_before_retain"),
+            ("B", "Hindsight OFF after retain (stateless)", False, "active", "ablation_b_memory_off"),
+            ("C", "Hindsight ON after retain (active)", True, "active", "ablation_c_memory_on"),
+            ("D", "Hindsight ON isolated control bank", True, "control", "ablation_d_isolated_control"),
         ]
 
         results: List[AblationConditionResult] = []
