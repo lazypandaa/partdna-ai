@@ -27,6 +27,8 @@ class CandidateSummaryLLM(BaseModel):
 class LLMSynthesisOutput(BaseModel):
     reflection_summary: str = Field(min_length=15)
     candidate_summaries: List[CandidateSummaryLLM]
+    response_source: str = "template_fallback"
+    llm_model: str | None = None
 
 
 class LLMService:
@@ -276,15 +278,18 @@ class LLMService:
             for attempt in range(1, 3):
                 t0 = time.perf_counter()
                 try:
-                    response = await client.chat.completions.create(
-                        model=self.settings.GROQ_MODEL,
-                        temperature=0.1,
-                        max_tokens=900,
-                        messages=[
+                    kwargs: Dict[str, Any] = {
+                        "model": self.settings.GROQ_MODEL,
+                        "temperature": 0.1,
+                        "max_tokens": 1500,
+                        "messages": [
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": user_prompt},
                         ],
-                    )
+                    }
+                    if "gpt-oss" in self.settings.GROQ_MODEL.lower():
+                        kwargs["reasoning_effort"] = "low"
+                    response = await client.chat.completions.create(**kwargs)
                     latency_ms = int((time.perf_counter() - t0) * 1000)
                     raw = response.choices[0].message.content or ""
                     cleaned = self._strip_thinking_and_fences(raw)
@@ -318,6 +323,8 @@ class LLMService:
                     return LLMSynthesisOutput(
                         reflection_summary=parsed.reflection_summary,
                         candidate_summaries=merged,
+                        response_source="groq_live",
+                        llm_model=self.settings.GROQ_MODEL,
                     )
                 except Exception as exc:
                     latency_ms = int((time.perf_counter() - t0) * 1000)

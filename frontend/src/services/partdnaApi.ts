@@ -209,7 +209,7 @@ function mapAnalyzeResponse(
         revision: c.revision.replace(/^REV-/i, "Rev "),
         manufacturer: c.manufacturer,
         voltage: toFrontendVoltage(specs.voltage_rating),
-        maxTempC: Number(specs.max_temp_c ?? 0),
+        maxTempC: specs.max_temp_c != null ? Number(specs.max_temp_c) : null,
         torqueNm: Number(specs.torque_rating_nm ?? 0),
         leadTimeWeeks:
           specs.lead_time_days != null
@@ -442,7 +442,7 @@ export const partdnaApi = {
         revision: p.revision.replace(/^REV-/i, "Rev "),
         manufacturer: p.manufacturer,
         voltage: toFrontendVoltage(p.voltage_rating),
-        maxTempC: Number(p.max_temp_c ?? 0),
+        maxTempC: p.max_temp_c != null ? Number(p.max_temp_c) : null,
         torqueNm: Number(p.torque_rating_nm ?? 0),
         leadTimeWeeks:
           p.lead_time_days != null

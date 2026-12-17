@@ -257,7 +257,9 @@ function CandidateDrawer({
                 <tr>
                   <td className="py-2.5">Ambient / Max Temp</td>
                   <td className="py-2.5 font-mono">{analysis.request.ambientTempC} °C</td>
-                  <td className="py-2.5 font-mono">{candidate.part.maxTempC} °C</td>
+                  <td className="py-2.5 font-mono">
+                    {candidate.part.maxTempC != null ? `${candidate.part.maxTempC} °C` : "Unknown"}
+                  </td>
                 </tr>
                 <tr>
                   <td className="py-2.5">Torque</td>
@@ -846,7 +848,9 @@ function ReplacementStudioPage() {
                     </StatusBadge>
                   </td>
                   <td className="px-3 py-2.5 font-mono text-xs">{c.part.torqueNm} Nm</td>
-                  <td className="px-3 py-2.5 font-mono text-xs">{c.part.maxTempC}°C</td>
+                  <td className="px-3 py-2.5 font-mono text-xs">
+                    {c.part.maxTempC != null ? `${c.part.maxTempC}°C` : "Unknown"}
+                  </td>
                   <td className="px-3 py-2.5 font-mono text-xs">{c.part.voltage}</td>
                   <td className="px-3 py-2.5">
                     <StatusBadge

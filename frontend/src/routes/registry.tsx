@@ -249,7 +249,9 @@ function RegistryPage() {
                     </TableCell>
                     <TableCell>{part.manufacturer}</TableCell>
                     <TableCell className={mono}>{part.voltage}</TableCell>
-                    <TableCell className={mono}>{part.maxTempC}°C</TableCell>
+                    <TableCell className={mono}>
+                      {part.maxTempC != null ? `${part.maxTempC}°C` : "Unknown"}
+                    </TableCell>
                     <TableCell className={mono}>{part.torqueNm} Nm</TableCell>
                     <TableCell>{leadTimeLabel(part)}</TableCell>
                     <TableCell>
@@ -382,7 +384,9 @@ function RegistryPage() {
                     </div>
                     <div>
                       <span className="text-xs text-muted-foreground">Max Temp</span>
-                      <p className="font-mono font-semibold">{detailPart.maxTempC}°C</p>
+                      <p className="font-mono font-semibold">
+                        {detailPart.maxTempC != null ? `${detailPart.maxTempC}°C` : "Unknown"}
+                      </p>
                     </div>
                     <div>
                       <span className="text-xs text-muted-foreground">Rated Torque</span>

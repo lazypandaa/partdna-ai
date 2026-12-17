@@ -27,12 +27,13 @@ class Settings(BaseSettings):
     HINDSIGHT_API_KEY: str = ""
     HINDSIGHT_BANK_ID: str = "partdna-demo"
     HINDSIGHT_TIMEOUT_SECONDS: float = 12.0
+    STRICT_LIVE_MODE: bool = False
 
     # Groq LLM (3-key quota/rate-limit rotation)
     GROQ_API_KEY: str = ""
     GROQ_API_KEY1: str = ""
     GROQ_API_KEY2: str = ""
-    GROQ_MODEL: str = "qwen/qwen3-32b"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_TIMEOUT_SECONDS: float = 20.0
 
     # CORS (comma-separated, no wildcards)

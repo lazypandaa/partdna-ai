@@ -76,15 +76,20 @@ export function evaluateSpecGate(
         }),
   });
 
-  const tempOk = part.maxTempC >= ctx.ambientTempC;
+  const tempOk = part.maxTempC != null && part.maxTempC >= ctx.ambientTempC;
   checks.push({
     label: "Max ambient temp",
     required: `≥ ${ctx.ambientTempC}°C`,
-    rated: `${part.maxTempC}°C`,
+    rated: part.maxTempC != null ? `${part.maxTempC}°C` : "Unknown",
     pass: tempOk,
     ...(tempOk
       ? {}
-      : { violation: `Rated to ${part.maxTempC}°C, but ambient is ${ctx.ambientTempC}°C.` }),
+      : {
+          violation:
+            part.maxTempC == null
+              ? "Maximum ambient temperature is unknown; requires engineering verification."
+              : `Rated to ${part.maxTempC}°C, but ambient is ${ctx.ambientTempC}°C.`,
+        }),
   });
 
   const violations = checks.flatMap((c) => (c.violation ? [c.violation] : []));

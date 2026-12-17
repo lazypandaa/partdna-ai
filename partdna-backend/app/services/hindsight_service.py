@@ -31,6 +31,9 @@ class HindsightService:
 
     def __init__(self) -> None:
         self.settings = get_settings()
+        self.last_retain_status_code: Optional[int] = None
+        self.last_retain_error: Optional[str] = None
+        self.last_retain_memory_source: str = "quarantined"
 
     @property
     def is_cloud_configured(self) -> bool:
@@ -113,7 +116,9 @@ class HindsightService:
             f"Outcome after {outcome.observation_duration_days} days: {outcome.outcome_status} "
             f"({outcome.verification_status}). Notes: {outcome.field_notes}"
         )
-        metadata: Dict[str, Any] = {
+        import json
+
+        raw_metadata: Dict[str, Any] = {
             "case_id": case.case_id,
             "date": recorded_iso[:10],
             "facility": facility_name,
@@ -122,11 +127,15 @@ class HindsightService:
             "part_id": part.id,
             "revision": part.revision,
             "part_uid": part.part_uid,
-            "operating_context": ctx,
+            "operating_context": json.dumps(ctx, sort_keys=True),
             "outcome_status": outcome.outcome_status,
             "verification_status": outcome.verification_status,
-            "observation_duration_days": outcome.observation_duration_days,
+            "observation_duration_days": str(outcome.observation_duration_days),
             "supersedes_case_id": outcome.supersedes_case_id,
+        }
+        # Hindsight Cloud requires string metadata values
+        metadata: Dict[str, str] = {
+            k: str(v) for k, v in raw_metadata.items() if v is not None
         }
         return {
             "items": [
@@ -158,13 +167,18 @@ class HindsightService:
                 outcome.id,
                 case.case_id,
             )
+            self.last_retain_status_code = None
+            self.last_retain_error = None
+            self.last_retain_memory_source = "quarantined"
             return False, None, None
 
         payload = self.build_retain_payload(case, outcome, part, facility_name)
-        fallback_memory_id = f"hs-local-{case.case_id.lower()}-{uuid.uuid4().hex[:8]}"
 
         if not self.is_cloud_configured:
-            return True, fallback_memory_id, payload
+            self.last_retain_status_code = None
+            self.last_retain_error = "HINDSIGHT_API_KEY not configured."
+            self.last_retain_memory_source = "local_fallback"
+            return False, None, payload
 
         url = (
             f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}"
@@ -175,24 +189,33 @@ class HindsightService:
                 timeout=self.settings.HINDSIGHT_TIMEOUT_SECONDS
             ) as client:
                 resp = await client.post(url, json=payload, headers=self._headers())
+            self.last_retain_status_code = resp.status_code
             if resp.status_code < 300:
                 data = resp.json() if resp.content else {}
                 memory_id = (
                     data.get("memory_id")
                     or data.get("id")
                     or (data.get("ids", [None])[0] if isinstance(data.get("ids"), list) else None)
-                    or fallback_memory_id
+                    or f"hs-cloud-{case.case_id.lower()}"
                 )
+                self.last_retain_error = None
+                self.last_retain_memory_source = "hindsight_cloud"
                 return True, str(memory_id), payload
-            logger.warning(
-                "Hindsight retain returned HTTP %s: %s; using local fallback ID.",
+            err = f"HTTP {resp.status_code}: {resp.text[:300]}"
+            self.last_retain_error = err
+            self.last_retain_memory_source = "local_fallback"
+            logger.error(
+                "Hindsight retain returned HTTP %s: %s",
                 resp.status_code,
                 resp.text[:300],
             )
-            return True, fallback_memory_id, payload
+            return False, None, payload
         except Exception as exc:
-            logger.warning("Hindsight retain failed (%s); using local fallback ID.", exc)
-            return True, fallback_memory_id, payload
+            self.last_retain_status_code = None
+            self.last_retain_error = str(exc)
+            self.last_retain_memory_source = "local_fallback"
+            logger.error("Hindsight retain failed (%s)", exc)
+            return False, None, payload
 
     @staticmethod
     def _compute_context_match_score(
@@ -235,19 +258,22 @@ class HindsightService:
         part_uids: List[str],
         operating_context: OperatingContext,
         organization_id: Optional[str] = None,
-    ) -> Tuple[Dict[str, List[RecalledMemoryItem]], str]:
+    ) -> Tuple[Dict[str, List[RecalledMemoryItem]], str, Optional[str]]:
         """
         Retrieve relevant verified past cases across facilities for candidate parts.
 
+        Parses Hindsight Cloud Recall `results` directly when Hindsight succeeds.
         Only ENGINEER_VERIFIED outcomes are recalled (quarantined UNVERIFIED and PENDING
         field reports are strictly excluded).
-        Returns (recalled_by_part, memory_source) where memory_source is
+        Returns (recalled_by_part, memory_source, hindsight_error) where memory_source is
         "hindsight_cloud" or "local_fallback".
         """
-        recalled_by_part: Dict[str, List[RecalledMemoryItem]] = {uid: [] for uid in part_uids}
-        memory_source = "local_fallback"
+        import json
 
-        # Query Hindsight Cloud recall endpoint if configured
+        recalled_by_part: Dict[str, List[RecalledMemoryItem]] = {uid: [] for uid in part_uids}
+        target_uid_set = set(part_uids)
+        hindsight_error: Optional[str] = None
+
         if self.is_cloud_configured:
             url = (
                 f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}"
@@ -268,15 +294,112 @@ class HindsightService:
                         headers=self._headers(),
                     )
                 if resp.status_code < 300:
-                    memory_source = "hindsight_cloud"
-                else:
-                    logger.warning(
-                        "Hindsight cloud recall returned HTTP %s: %s; using local verified store.",
-                        resp.status_code,
-                        resp.text[:300],
-                    )
+                    payload = resp.json() if resp.content else {}
+                    raw_results = payload.get("results") or []
+                    best_by_case: Dict[str, Tuple[int, RecalledMemoryItem]] = {}
+
+                    for fact in raw_results:
+                        meta = fact.get("metadata") or {}
+                        case_id = str(meta.get("case_id") or fact.get("document_id") or "").strip()
+                        verification_status = str(meta.get("verification_status") or "").strip()
+                        if not case_id or verification_status != "ENGINEER_VERIFIED":
+                            continue
+
+                        part_uid = str(meta.get("part_uid") or "").strip()
+                        if not part_uid or part_uid not in target_uid_set:
+                            continue
+
+                        part_id = str(
+                            meta.get("part_id")
+                            or (part_uid.split("-REV-")[0] if "-REV-" in part_uid else part_uid)
+                        )
+                        revision = str(
+                            meta.get("revision")
+                            or (f"REV-{part_uid.split('-REV-')[1]}" if "-REV-" in part_uid else "")
+                        )
+                        facility_id = str(meta.get("facility_id") or "")
+                        facility_name = str(meta.get("facility") or facility_id or "Unknown Facility")
+                        outcome_status = str(meta.get("outcome_status") or "INCONCLUSIVE")
+
+                        try:
+                            obs_days = int(float(meta.get("observation_duration_days") or 0))
+                        except (TypeError, ValueError):
+                            obs_days = 0
+
+                        raw_ctx = meta.get("operating_context")
+                        recorded_ctx: Dict[str, Any] = {}
+                        if isinstance(raw_ctx, dict):
+                            recorded_ctx = raw_ctx
+                        elif isinstance(raw_ctx, str) and raw_ctx.strip():
+                            try:
+                                parsed_ctx = json.loads(raw_ctx)
+                                if isinstance(parsed_ctx, dict):
+                                    recorded_ctx = parsed_ctx
+                            except Exception:
+                                recorded_ctx = {}
+
+                        date_str = str(
+                            meta.get("date")
+                            or (fact.get("mentioned_at") or "")[:10]
+                            or "1970-01-01"
+                        )
+                        summary = str(fact.get("text") or "").strip()
+                        supersedes_case_id = meta.get("supersedes_case_id") or None
+                        if supersedes_case_id == "":
+                            supersedes_case_id = None
+
+                        match_score = self._compute_context_match_score(
+                            recorded_ctx, operating_context
+                        )
+                        item = RecalledMemoryItem(
+                            case_id=case_id,
+                            part_uid=part_uid,
+                            part_id=part_id,
+                            revision=revision,
+                            facility_id=facility_id,
+                            facility_name=facility_name,
+                            outcome_status=outcome_status,
+                            verification_status=verification_status,
+                            observation_duration_days=obs_days,
+                            context_match_score=match_score,
+                            date=date_str,
+                            summary=summary,
+                            supersedes_case_id=supersedes_case_id,
+                        )
+                        rank = 2 if fact.get("type") == "world" else 1
+                        prev = best_by_case.get(case_id)
+                        if prev is None or rank > prev[0] or (
+                            rank == prev[0] and len(summary) > len(prev[1].summary)
+                        ):
+                            best_by_case[case_id] = (rank, item)
+
+                    for _, item in best_by_case.values():
+                        recalled_by_part.setdefault(item.part_uid, []).append(item)
+                    for uid in recalled_by_part:
+                        recalled_by_part[uid].sort(
+                            key=lambda m: (m.context_match_score, m.date),
+                            reverse=True,
+                        )
+                    return recalled_by_part, "hindsight_cloud", None
+
+                hindsight_error = f"HTTP {resp.status_code}: {resp.text[:300]}"
+                logger.warning(
+                    "Hindsight cloud recall returned %s; falling back=%s.",
+                    hindsight_error,
+                    not self.settings.STRICT_LIVE_MODE,
+                )
             except Exception as exc:
-                logger.warning("Hindsight cloud recall failed (%s); using local verified store.", exc)
+                hindsight_error = str(exc)
+                logger.warning(
+                    "Hindsight cloud recall failed (%s); falling back=%s.",
+                    hindsight_error,
+                    not self.settings.STRICT_LIVE_MODE,
+                )
+        else:
+            hindsight_error = "HINDSIGHT_API_KEY not configured."
+
+        if self.settings.STRICT_LIVE_MODE:
+            return recalled_by_part, "local_fallback", hindsight_error
 
         stmt = (
             select(InstallationOutcome)
@@ -323,7 +446,7 @@ class HindsightService:
             )
             recalled_by_part.setdefault(part.part_uid, []).append(item)
 
-        return recalled_by_part, memory_source
+        return recalled_by_part, "local_fallback", hindsight_error
 
     @staticmethod
     def _is_failure_status(outcome_status: str) -> bool:

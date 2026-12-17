@@ -317,17 +317,24 @@ async def record_installation_outcome(
                 "Engineering reassessment is advised."
             )
 
-    quarantined = not retained
-    message = (
-        f"Outcome saved to PostgreSQL and retained in Hindsight memory ({memory_id})."
-        if retained
-        else "Unverified field report saved to PostgreSQL and quarantined (not promoted to Hindsight)."
-    )
+    quarantined = outcome.verification_status != "ENGINEER_VERIFIED"
+    if retained:
+        message = f"Outcome saved to PostgreSQL and retained in Hindsight memory ({memory_id})."
+    elif quarantined:
+        message = "Unverified field report saved to PostgreSQL and quarantined (not promoted to Hindsight)."
+    else:
+        message = (
+            f"Outcome saved to PostgreSQL, but Hindsight Cloud retain failed "
+            f"({hindsight.last_retain_error or 'unknown error'})."
+        )
 
     return OutcomeCreateResponse(
         outcome=OutcomeRecordSchema.model_validate(outcome),
         retained=retained,
         quarantined=quarantined,
+        memory_source=hindsight.last_retain_memory_source,  # type: ignore[arg-type]
+        hindsight_status_code=hindsight.last_retain_status_code,
+        hindsight_error=hindsight.last_retain_error,
         hindsight_memory_id=memory_id,
         hindsight_retain_payload=retain_payload,
         reconsideration_alert=reconsideration_alert,
@@ -472,6 +479,11 @@ async def get_memories_timeline(
                 recorded_date=o.recorded_date,
                 hindsight_memory_id=o.hindsight_memory_id,
                 quarantined=(o.hindsight_memory_id is None),
+                memory_backing=(
+                    "hindsight_cloud"
+                    if o.verification_status == "ENGINEER_VERIFIED"
+                    else "postgres_only"
+                ),
                 supersedes_case_id=o.supersedes_case_id,
                 operating_context=c.operating_context_json or {},
             )

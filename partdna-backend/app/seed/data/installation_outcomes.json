@@ -9,7 +9,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 4320,
+    "observation_hours": 2311,
     "observation_days": 180,
     "failure_code": null,
     "root_cause": "NONE",
@@ -18,7 +18,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Clean indoor duty at 27 C; stator temperature stabilized at 68 C with zero trips after 180 days."
+    "notes": "Clean indoor duty at 27 C; stator temperature stabilized at 68 C with zero trips after 180 days. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2024-002",
@@ -30,7 +30,7 @@
     "asset_id": "AST-PA-02",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 4180,
+    "observation_hours": 2395,
     "observation_days": 180,
     "failure_code": null,
     "root_cause": "NONE",
@@ -39,7 +39,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Direct B5-200 fit on case erector; smooth acceleration and low acoustic noise."
+    "notes": "Direct B5-200 fit on case erector; smooth acceleration and low acoustic noise. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2024-003",
@@ -51,7 +51,7 @@
     "asset_id": "AST-PA-01",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 3840,
+    "observation_hours": 2139,
     "observation_days": 160,
     "failure_code": null,
     "root_cause": "NONE",
@@ -60,7 +60,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "3-phase 415V B14 drive ran carton infeed within thermal margin; minor grease weep at day 140, acceptable."
+    "notes": "3-phase 415V B14 drive ran carton infeed within thermal margin; minor grease weep at day 140, acceptable. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2024-004",
@@ -72,7 +72,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "FAILURE",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 520,
+    "observation_hours": 299,
     "observation_days": 24,
     "failure_code": "FC-TRQ-UNDER",
     "root_cause": "Torque/flange mismatch via hasty adapter kit",
@@ -81,7 +81,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Under-torqued B5-200 adapter slip; torque headroom insufficient during jammed pallet start-up."
+    "notes": "Historical engineering deviation: approved despite insufficient rated torque and flange mismatch; B5-200 adapter slipped during jammed pallet startup. Not a valid precedent for current approval. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2024-005",
@@ -114,7 +114,7 @@
     "asset_id": "AST-PA-05",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 3900,
+    "observation_hours": 2137,
     "observation_days": 165,
     "failure_code": null,
     "root_cause": "NONE",
@@ -123,7 +123,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Ran reliably next to shrink-wrap tunnel at 30 C with VFD ramp tuned to 4.5 s."
+    "notes": "Ran reliably next to shrink-wrap tunnel at 30 C with VFD ramp tuned to 4.5 s. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2024-007",
@@ -198,7 +198,7 @@
     "asset_id": "AST-PA-03",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 3720,
+    "observation_hours": 1953,
     "observation_days": 155,
     "failure_code": null,
     "root_cause": "NONE",
@@ -207,7 +207,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Quiet, cool running on auto-sorter divergence belt; zero inverter faults over 5 months."
+    "notes": "Quiet, cool running on auto-sorter divergence belt; zero inverter faults over 5 months. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2024-011",
@@ -282,7 +282,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 4080,
+    "observation_hours": 2134,
     "observation_days": 170,
     "failure_code": null,
     "root_cause": "NONE",
@@ -291,7 +291,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Second packaging line confirmation: DRV-520-REV-A remains fully reliable at <=30 C medium duty."
+    "notes": "Second packaging line confirmation: DRV-520-REV-A remains fully reliable at <=30 C medium duty. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2025-004",
@@ -324,7 +324,7 @@
     "asset_id": "AST-PA-02",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 3800,
+    "observation_hours": 2105,
     "observation_days": 160,
     "failure_code": null,
     "root_cause": "NONE",
@@ -333,7 +333,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Upgraded IP65 seals stayed dry during periodic floor hosing; zero maintenance alerts."
+    "notes": "Upgraded IP65 seals stayed dry during periodic floor hosing; zero maintenance alerts. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2025-006",
@@ -375,7 +375,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Brass IP66 gland fixed dust ingress completely; ran 120 days on shakeout feeder without trip."
+    "notes": "Brass IP66 gland fitted; no reported dust-related trip during 120-day observation."
   },
   {
     "outcome_id": "OUT-2025-008",
@@ -387,7 +387,7 @@
     "asset_id": "AST-PA-05",
     "outcome_status": "PARTIAL_FAILURE",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 1920,
+    "observation_hours": 1058,
     "observation_days": 80,
     "failure_code": "FC-SEAL-LEAK",
     "root_cause": "Heat hood radiation softened standard seal slightly",
@@ -396,7 +396,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Minor oil mist on output shaft after 80 days near shrink-wrap heat hood; drive still operational but scheduled seal swap."
+    "notes": "Minor oil mist on output shaft after 80 days near shrink-wrap heat hood; drive still operational but scheduled seal swap. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2025-010",
@@ -429,7 +429,7 @@
     "asset_id": "AST-PB-05",
     "outcome_status": "FAILURE",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 1180,
+    "observation_hours": 1176,
     "observation_days": 49,
     "failure_code": "FC-BRG-EDM",
     "root_cause": "Missing shaft grounding + standard steel DE bearing",
@@ -438,7 +438,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Second EDM bearing failure on VFD-driven line; confirms Rev A cannot be paired with inverters without grounding ring."
+    "notes": "Second EDM bearing failure on VFD-driven line; confirms Rev A cannot be paired with inverters without grounding ring. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2025-012",
@@ -450,7 +450,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 2900,
+    "observation_hours": 1661,
     "observation_days": 125,
     "failure_code": null,
     "root_cause": "NONE",
@@ -459,7 +459,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Third clean-plant success for DRV-520-REV-A; proves failure is context-specific (heat + duty), not universal."
+    "notes": "Third clean-plant observation of DRV-520-REV-A at up to 30 C, medium duty; no reported failure during observation. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2025-013",
@@ -471,7 +471,7 @@
     "asset_id": "AST-PA-03",
     "outcome_status": "FAILURE",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 960,
+    "observation_hours": 525,
     "observation_days": 40,
     "failure_code": "FC-HARMONIC-TRIP",
     "root_cause": "Lack of inverter-duty choke; avoid on rapid-cycling VFDs",
@@ -480,7 +480,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Intermittent VFD over-voltage trips during rapid start-stop divert cycles on auto-sorter."
+    "notes": "Intermittent VFD over-voltage trips during rapid start-stop divert cycles on auto-sorter. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2025-014",
@@ -501,7 +501,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "VERIFIED OVERHEATING FAILURE: DRV-520-REV-A tripped thermal overload at 118 runtime hrs on Heavy Palletizer (44 C, HIGH duty). IR scan recorded 159 C stator end-turn hot-spot; shallow fins packed with fine foundry dust. Supersedes CASE-2025-006 grease hypothesis."
+    "notes": "Thermal overload trip at 118 runtime hours on Heavy Palletizer at 44 C, high duty. IR inspection reported 159 C at accessible end-turn surface; internal winding hotspot not established. Shallow fins packed with fine foundry dust. Follow-up to CASE-2025-006."
   },
   {
     "outcome_id": "OUT-2025-015",
@@ -564,7 +564,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Shaft grounding ring + insulated hybrid bearing eliminated EDM fluting completely under VFD control."
+    "notes": "Shaft grounding ring and insulated hybrid bearing fitted; no EDM fluting reported during observation."
   },
   {
     "outcome_id": "OUT-2025-019",
@@ -648,7 +648,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Initial field report logged DRV-840-REV-B vibration trip at 480 hrs and suspected rotor imbalance. Later corrected by CASE-2026-009."
+    "notes": "Vibration trip logged at 480 runtime hours; rotor imbalance suspected. Alignment and foundation inspection requested."
   },
   {
     "outcome_id": "OUT-2026-001",
@@ -669,7 +669,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "First 120-day ECO verification of DRV-520-REV-B on furnace tunnel outfeed; deep fins stayed dust-free and peak stator temp measured 119 C (61 C margin under Class H)."
+    "notes": "120-day ECO trial on furnace tunnel outfeed; cooling fins clear at inspection. Reported peak stator temperature 119 C; measurement method not recorded."
   },
   {
     "outcome_id": "OUT-2026-002",
@@ -690,7 +690,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "TEMPORAL REVISION UPDATE VERIFIED: DRV-520-REV-B (ECO-2025-114 deep fins + Class H insulation + forced fan) ran 180 days / 4,320 hrs on AST-PB-03 at 44 C HIGH duty with zero thermal trips (max winding 122 C). Does NOT inherit REV-A overheating failure (CASE-2025-014)."
+    "notes": "ECO-2025-114 trial: deep fins, Class H insulation and forced fan. At 44 C ambient on AST-PB-03, no thermal trips during 180 calendar days; reported winding temperature peaked at 122 C. Measurement method not recorded."
   },
   {
     "outcome_id": "OUT-2026-003",
@@ -837,7 +837,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Second dry-season bearing seizure from abrasive dust ingress on DRV-610-REV-B single seal; recommends DRV-700-REV-B instead for severe shakeout zones."
+    "notes": "Second dry-season bearing seizure; abrasive dust ingress observed past single seal on DRV-610-REV-B."
   },
   {
     "outcome_id": "OUT-2026-013",
@@ -870,7 +870,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "FAILURE",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 1680,
+    "observation_hours": 881,
     "observation_days": 70,
     "failure_code": "FC-CAP-RUN",
     "root_cause": "Initial note: overheating — corrected by CASE-2026-018",
@@ -879,7 +879,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Corrected initial misdiagnosis in CASE-2026-018: minor trip was logged as overheating before checking clogged roof HVAC damper raising room temp to 41 C."
+    "notes": "Thermal trip logged in Packing Hall. Initial diagnosis: motor overheating; HVAC inspection pending. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-015",
@@ -891,7 +891,7 @@
     "asset_id": "AST-PA-05",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 1980,
+    "observation_hours": 1076,
     "observation_days": 82,
     "failure_code": null,
     "root_cause": "NONE",
@@ -900,7 +900,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Zero oil weep near shrink-wrap tunnel; confirmed preferred spare for heated indoor bays."
+    "notes": "No oil weep reported near shrink-wrap tunnel. Historical approval has unresolved flange mismatch; adapter documentation unavailable. Current compatibility requires verification. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-016",
@@ -933,7 +933,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "FAILURE",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 1680,
+    "observation_hours": 885,
     "observation_days": 70,
     "failure_code": "FC-HVAC-ANOMALY",
     "root_cause": "Confirms >40 C ambient threshold is decisive boundary for REV-A",
@@ -942,7 +942,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "CORRECTED ENTRY for CASE-2026-014: HVAC damper failure spiked Packing Hall ambient from 28 C to 41 C for 3 days, matching the known >40 C REV-A failure envelope! Restoring HVAC to 27 C eliminated trips."
+    "notes": "Follow-up to CASE-2026-014: HVAC damper failure raised hall ambient from 28 C to 41 C for three days. After restoring HVAC to 27 C, no further trips were reported during the observation window. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-019",
@@ -963,7 +963,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Second independent verified run of DRV-610-REV-C at FAC-BETA; zero vibration faults (contradicts unverified rumor CASE-2026-011)."
+    "notes": "Second verified observation of DRV-610-REV-C at FAC-BETA; no vibration faults reported during 70 days."
   },
   {
     "outcome_id": "OUT-2026-020",
@@ -1101,7 +1101,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "SUCCESS",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 1440,
+    "observation_hours": 774,
     "observation_days": 60,
     "failure_code": null,
     "root_cause": "NONE",
@@ -1110,7 +1110,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Standardized spare check on cool packaging line; quietest drive in hall, 60-day check passed."
+    "notes": "Standardized spare check on cool packaging line; quietest drive in hall, 60-day check passed. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-027",
@@ -1122,7 +1122,7 @@
     "asset_id": "AST-PB-02",
     "outcome_status": "PARTIAL_FAILURE",
     "verification_status": "ENGINEER_VERIFIED",
-    "observation_hours": 1400,
+    "observation_hours": 1392,
     "observation_days": 58,
     "failure_code": "FC-THERMAL-WARN",
     "root_cause": "Vibration-induced fastener loosening",
@@ -1131,7 +1131,7 @@
     "follow_up_due_date": null,
     "hindsight_eligible": true,
     "quarantine_reason": null,
-    "notes": "Terminal block fasteners loosened under extreme 5.2 mm/s shakeout vibration; retorqued and flagged DRV-700-REV-B shock-mount variant as preferred."
+    "notes": "Terminal block fasteners loosened under extreme 5.2 mm/s shakeout vibration; retorqued and flagged DRV-700-REV-B shock-mount variant as preferred. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-028",
@@ -1164,7 +1164,7 @@
     "asset_id": "AST-PA-05",
     "outcome_status": "PENDING",
     "verification_status": "PENDING",
-    "observation_hours": 360,
+    "observation_hours": 191,
     "observation_days": 15,
     "failure_code": null,
     "root_cause": "Pending verification",
@@ -1173,7 +1173,7 @@
     "follow_up_due_date": "2026-12-27",
     "hindsight_eligible": false,
     "quarantine_reason": "Awaiting post-installation observation window",
-    "notes": "Trial unit installed near upgraded heat hood; 30-day seal inspection due 2026-12-27."
+    "notes": "Trial near upgraded heat hood; 30-day seal inspection due 2026-12-27. Historical approval has unresolved flange mismatch; adapter documentation unavailable. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-030",
@@ -1185,7 +1185,7 @@
     "asset_id": "AST-PB-04",
     "outcome_status": "PENDING",
     "verification_status": "PENDING",
-    "observation_hours": 290,
+    "observation_hours": 288,
     "observation_days": 12,
     "failure_code": null,
     "root_cause": "Pending verification",
@@ -1194,7 +1194,7 @@
     "follow_up_due_date": "2026-12-31",
     "hindsight_eligible": false,
     "quarantine_reason": "Awaiting post-installation observation window",
-    "notes": "Replacement swap complete; awaiting dye-penetrant flange check and load amp report."
+    "notes": "Replacement swap complete; awaiting dye-penetrant flange check and load amp report. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-031",
@@ -1206,7 +1206,7 @@
     "asset_id": "AST-PA-03",
     "outcome_status": "PENDING",
     "verification_status": "PENDING",
-    "observation_hours": 240,
+    "observation_hours": 135,
     "observation_days": 10,
     "failure_code": null,
     "root_cause": "Pending verification",
@@ -1215,7 +1215,7 @@
     "follow_up_due_date": "2027-01-03",
     "hindsight_eligible": false,
     "quarantine_reason": "Awaiting post-installation observation window",
-    "notes": "Running normally after commissioning; pending formal 30-day sign-off."
+    "notes": "Running normally after commissioning; pending formal 30-day sign-off. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   },
   {
     "outcome_id": "OUT-2026-032",
@@ -1269,7 +1269,7 @@
     "asset_id": "AST-PA-04",
     "outcome_status": "PENDING",
     "verification_status": "PENDING",
-    "observation_hours": 48,
+    "observation_hours": 14,
     "observation_days": 2,
     "failure_code": null,
     "root_cause": "Pending verification",
@@ -1278,6 +1278,6 @@
     "follow_up_due_date": "2027-01-13",
     "hindsight_eligible": false,
     "quarantine_reason": "Awaiting post-installation observation window",
-    "notes": "Just commissioned with VFD upgrade; 48-hour initial check clean, 60-day verification pending."
+    "notes": "Just commissioned with VFD upgrade; 48-hour initial check clean, 60-day verification pending. Runtime is a revised synthetic schedule-based estimate, not a meter reading."
   }
 ]

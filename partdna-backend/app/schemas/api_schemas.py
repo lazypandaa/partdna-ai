@@ -165,6 +165,9 @@ class AnalyzeResponse(BaseModel):
     obsolete_part_id: str
     memory_enabled: bool
     memory_source: Literal["hindsight_cloud", "local_fallback", "disabled"] = "local_fallback"
+    hindsight_error: Optional[str] = None
+    response_source: Literal["groq_live", "template_fallback"] = "template_fallback"
+    llm_model: Optional[str] = None
     overall_status: OverallStatus
     reflection_summary: str
     advisory_disclaimer: str
@@ -250,6 +253,9 @@ class OutcomeCreateResponse(BaseModel):
     outcome: OutcomeRecordSchema
     retained: bool
     quarantined: bool
+    memory_source: Literal["hindsight_cloud", "local_fallback", "quarantined"] = "quarantined"
+    hindsight_status_code: Optional[int] = None
+    hindsight_error: Optional[str] = None
     hindsight_memory_id: Optional[str] = None
     hindsight_retain_payload: Optional[Dict[str, Any]] = None
     reconsideration_alert: Optional[str] = None
@@ -273,6 +279,7 @@ class TimelineMemoryItem(BaseModel):
     recorded_date: datetime
     hindsight_memory_id: Optional[str] = None
     quarantined: bool
+    memory_backing: Literal["hindsight_cloud", "postgres_only"] = "postgres_only"
     supersedes_case_id: Optional[str] = None
     operating_context: Dict[str, Any]
 

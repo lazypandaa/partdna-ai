@@ -103,10 +103,11 @@ class AnalysisEngine:
         risk_levels: Dict[str, str] = {uid: "UNKNOWN" for uid in part_uids}
         overall_status: OverallStatus = "HIGH_UNCERTAINTY"
         memory_source = "disabled"
+        hindsight_error: Optional[str] = None
 
         if request.memory_enabled:
             t_rec = time.perf_counter()
-            recalled_by_part, memory_source = await self.hindsight.recall_experiences(
+            recalled_by_part, memory_source, hindsight_error = await self.hindsight.recall_experiences(
                 db=db,
                 part_uids=part_uids,
                 operating_context=ctx,
@@ -319,6 +320,9 @@ class AnalysisEngine:
             obsolete_part_id=request.obsolete_part_id,
             memory_enabled=request.memory_enabled,
             memory_source=memory_source,  # type: ignore[arg-type]
+            hindsight_error=hindsight_error,
+            response_source=synthesis.response_source,  # type: ignore[arg-type]
+            llm_model=synthesis.llm_model,
             overall_status=overall_status,
             reflection_summary=synthesis.reflection_summary,
             advisory_disclaimer=ADVISORY_DISCLAIMER,

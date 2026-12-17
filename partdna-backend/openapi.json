@@ -509,6 +509,37 @@
             "title": "Memory Source",
             "default": "local_fallback"
           },
+          "hindsight_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hindsight Error"
+          },
+          "response_source": {
+            "type": "string",
+            "enum": [
+              "groq_live",
+              "template_fallback"
+            ],
+            "title": "Response Source",
+            "default": "template_fallback"
+          },
+          "llm_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm Model"
+          },
           "overall_status": {
             "type": "string",
             "enum": [
@@ -1225,6 +1256,38 @@
             "type": "boolean",
             "title": "Quarantined"
           },
+          "memory_source": {
+            "type": "string",
+            "enum": [
+              "hindsight_cloud",
+              "local_fallback",
+              "quarantined"
+            ],
+            "title": "Memory Source",
+            "default": "quarantined"
+          },
+          "hindsight_status_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hindsight Status Code"
+          },
+          "hindsight_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hindsight Error"
+          },
           "hindsight_memory_id": {
             "anyOf": [
               {
@@ -1691,6 +1754,15 @@
           "quarantined": {
             "type": "boolean",
             "title": "Quarantined"
+          },
+          "memory_backing": {
+            "type": "string",
+            "enum": [
+              "hindsight_cloud",
+              "postgres_only"
+            ],
+            "title": "Memory Backing",
+            "default": "postgres_only"
           },
           "supersedes_case_id": {
             "anyOf": [

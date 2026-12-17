@@ -50,7 +50,7 @@ export interface Part {
   revision: string;
   manufacturer: string;
   voltage: Voltage;
-  maxTempC: number;
+  maxTempC: number | null;
   torqueNm: number;
   leadTimeWeeks: number | null;
   lifecycle: string;
