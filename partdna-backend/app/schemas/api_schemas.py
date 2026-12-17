@@ -148,6 +148,17 @@ class AnalyzeRequest(BaseModel):
     memory_enabled: bool = True
 
 
+class InvestigationStep(BaseModel):
+    """Real tool invocation and summarized finding recorded during analysis."""
+
+    tool_name: str
+    title: str
+    summary: str
+    status: Literal["completed", "skipped", "clarification_needed"] = "completed"
+    findings_count: int = 0
+    duration_ms: int = 0
+
+
 class AnalyzeResponse(BaseModel):
     facility_id: str
     asset_id: str
@@ -157,6 +168,10 @@ class AnalyzeResponse(BaseModel):
     overall_status: OverallStatus
     reflection_summary: str
     advisory_disclaimer: str
+    clarification_required: bool = False
+    clarification_question: Optional[str] = None
+    missing_critical_fields: List[str] = Field(default_factory=list)
+    investigation_steps: List[InvestigationStep] = Field(default_factory=list)
     candidates: List[CandidateAnalysisResult]
 
 
@@ -222,12 +237,23 @@ class OutcomeRecordSchema(BaseModel):
     supersedes_case_id: Optional[str] = None
 
 
+class AffectedCaseRef(BaseModel):
+    case_id: str
+    asset_id: str
+    facility_id: str
+    candidate_part_uid: str
+    engineer_name: str
+    created_at: datetime
+
+
 class OutcomeCreateResponse(BaseModel):
     outcome: OutcomeRecordSchema
     retained: bool
     quarantined: bool
     hindsight_memory_id: Optional[str] = None
     hindsight_retain_payload: Optional[Dict[str, Any]] = None
+    reconsideration_alert: Optional[str] = None
+    affected_cases: List[AffectedCaseRef] = Field(default_factory=list)
     message: str
 
 

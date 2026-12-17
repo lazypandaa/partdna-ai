@@ -28,6 +28,7 @@ import type {
   Outcome,
   Part,
   PendingFollowUp,
+  ReconsiderationAlert,
   RetainInput,
   SpecCheck,
   Verdict,
@@ -103,6 +104,7 @@ function toFrontendDuty(duty: string | undefined): DutyCycle {
 
 function toFrontendVibration(vib: string | undefined): Vibration {
   const v = (vib || "").toLowerCase();
+  if (v.includes("unknown") || v.includes("unspecified")) return "Unknown";
   if (v.includes("low")) return "Low";
   if (v.includes("high")) return "High";
   const num = parseFloat(v);
@@ -339,6 +341,21 @@ function mapAnalyzeResponse(
     summary: raw.reflection_summary,
     candidates,
     recalledCaseIds,
+    clarificationRequired: Boolean(raw.clarification_required),
+    clarificationQuestion: raw.clarification_question ?? null,
+    missingCriticalFields: Array.isArray(raw.missing_critical_fields)
+      ? raw.missing_critical_fields
+      : [],
+    investigationSteps: Array.isArray(raw.investigation_steps)
+      ? raw.investigation_steps.map((s: any) => ({
+          toolName: String(s.tool_name || ""),
+          title: String(s.title || ""),
+          summary: String(s.summary || ""),
+          status: s.status || "completed",
+          findingsCount: Number(s.findings_count ?? 0),
+          durationMs: Number(s.duration_ms ?? 0),
+        }))
+      : [],
   };
 }
 
@@ -480,6 +497,19 @@ export const partdnaApi = {
   async listPendingFollowUps(): Promise<PendingFollowUp[]> {
     const pendingRaw = await apiFetch<any[]>("/api/v1/outcomes/pending");
     return (pendingRaw || []).map(mapPendingItem);
+  },
+
+  async listReconsiderations(): Promise<ReconsiderationAlert[]> {
+    const raw = await apiFetch<any[]>("/api/v1/reconsiderations");
+    return (raw || []).map((r) => ({
+      triggerCaseId: String(r.trigger_case_id || ""),
+      candidatePartUid: String(r.candidate_part_uid || ""),
+      outcomeStatus: String(r.outcome_status || ""),
+      recordedDate: String(r.recorded_date || ""),
+      affectedCount: Number(r.affected_count ?? 0),
+      affectedCaseIds: Array.isArray(r.affected_case_ids) ? r.affected_case_ids : [],
+      message: String(r.message || ""),
+    }));
   },
 
   async analyzeCase(

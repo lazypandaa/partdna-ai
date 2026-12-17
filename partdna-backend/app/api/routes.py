@@ -17,6 +17,7 @@ from app.models.db_models import (
     SubstitutionCase,
 )
 from app.schemas.api_schemas import (
+    AffectedCaseRef,
     AnalyzeRequest,
     AnalyzeResponse,
     AssetSchema,
@@ -276,6 +277,46 @@ async def record_installation_outcome(
     await db.commit()
     await db.refresh(outcome)
 
+    # Recommendation Reconsideration: if newly verified failure, flag previously approved cases
+    affected_cases: list[AffectedCaseRef] = []
+    reconsideration_alert: Optional[str] = None
+    is_verified_failure = (
+        outcome.verification_status == "ENGINEER_VERIFIED"
+        and (
+            outcome.outcome_status.startswith("FAILURE")
+            or outcome.outcome_status == "PARTIAL_FAILURE"
+        )
+    )
+    if is_verified_failure:
+        prev_stmt = (
+            select(SubstitutionCase)
+            .where(
+                SubstitutionCase.candidate_part_uid == case.candidate_part_uid,
+                SubstitutionCase.case_id != case.case_id,
+                SubstitutionCase.engineer_decision.in_(["APPROVED_FOR_REVIEW", "APPROVE"]),
+            )
+            .order_by(SubstitutionCase.created_at.desc())
+        )
+        prev_cases = (await db.execute(prev_stmt)).scalars().all()
+        affected_cases = [
+            AffectedCaseRef(
+                case_id=pc.case_id,
+                asset_id=pc.asset_id,
+                facility_id=pc.facility_id,
+                candidate_part_uid=pc.candidate_part_uid,
+                engineer_name=pc.engineer_name,
+                created_at=pc.created_at,
+            )
+            for pc in prev_cases
+        ]
+        if affected_cases:
+            reconsideration_alert = (
+                f"Newly verified failure on {case.candidate_part_uid} may affect "
+                f"{len(affected_cases)} previously approved substitution(s) "
+                f"({', '.join(a.case_id for a in affected_cases[:4])}). "
+                "Engineering reassessment is advised."
+            )
+
     quarantined = not retained
     message = (
         f"Outcome saved to PostgreSQL and retained in Hindsight memory ({memory_id})."
@@ -289,8 +330,70 @@ async def record_installation_outcome(
         quarantined=quarantined,
         hindsight_memory_id=memory_id,
         hindsight_retain_payload=retain_payload,
+        reconsideration_alert=reconsideration_alert,
+        affected_cases=affected_cases,
         message=message,
     )
+
+
+@router.get("/reconsiderations")
+async def get_reconsideration_alerts(
+    db: AsyncSession = Depends(get_db),
+) -> list[dict]:
+    """
+    Proactively identifies previously approved substitutions whose candidate part
+    subsequently recorded a verified failure.
+    """
+    fail_stmt = (
+        select(InstallationOutcome)
+        .join(SubstitutionCase, InstallationOutcome.case_id == SubstitutionCase.case_id)
+        .options(selectinload(InstallationOutcome.substitution_case))
+        .where(
+            InstallationOutcome.verification_status == "ENGINEER_VERIFIED",
+            (
+                InstallationOutcome.outcome_status.like("FAILURE%")
+                | (InstallationOutcome.outcome_status == "PARTIAL_FAILURE")
+            ),
+        )
+        .order_by(InstallationOutcome.recorded_date.desc())
+    )
+    failures = (await db.execute(fail_stmt)).scalars().all()
+    alerts: list[dict] = []
+    seen_parts: set[str] = set()
+
+    for f in failures:
+        part_uid = f.substitution_case.candidate_part_uid
+        if part_uid in seen_parts:
+            continue
+        seen_parts.add(part_uid)
+        prior_stmt = (
+            select(SubstitutionCase)
+            .where(
+                SubstitutionCase.candidate_part_uid == part_uid,
+                SubstitutionCase.case_id != f.case_id,
+                SubstitutionCase.engineer_decision.in_(["APPROVED_FOR_REVIEW", "APPROVE"]),
+                SubstitutionCase.created_at < f.recorded_date,
+            )
+            .order_by(SubstitutionCase.created_at.desc())
+        )
+        affected = (await db.execute(prior_stmt)).scalars().all()
+        if affected:
+            alerts.append(
+                {
+                    "trigger_case_id": f.case_id,
+                    "candidate_part_uid": part_uid,
+                    "outcome_status": f.outcome_status,
+                    "recorded_date": f.recorded_date.isoformat(),
+                    "affected_count": len(affected),
+                    "affected_case_ids": [a.case_id for a in affected],
+                    "message": (
+                        f"Verified failure {f.case_id} on {part_uid} may affect "
+                        f"{len(affected)} earlier approved substitution(s) "
+                        f"({', '.join(a.case_id for a in affected[:3])}). Engineering reassessment is advised."
+                    ),
+                }
+            )
+    return alerts
 
 
 @router.get("/memories/timeline", response_model=TimelineResponse)

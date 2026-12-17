@@ -152,6 +152,7 @@ function CommandCenterPage() {
     selectAsset,
     openCase,
     backendHealth,
+    reconsiderations,
   } = usePartDna();
 
   const [scopeAll, setScopeAll] = useState(true);
@@ -315,6 +316,39 @@ function CommandCenterPage() {
           </button>
         </div>
       </section>
+
+      {/* D. Recommendation Reconsideration Alert */}
+      {reconsiderations.length > 0 && (
+        <Panel className="border-l-4 border-l-amber-600 bg-amber-50/70 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-amber-900 uppercase">
+                <AlertTriangle className="size-4" />
+                Recommendation Reconsideration Advised ({reconsiderations.length})
+              </p>
+              {reconsiderations.slice(0, 2).map((r) => (
+                <p key={r.triggerCaseId} className="text-sm text-amber-950">
+                  {r.message}{" "}
+                  <button
+                    type="button"
+                    onClick={() => openCase(r.triggerCaseId)}
+                    className="cursor-pointer font-mono text-xs font-semibold underline"
+                  >
+                    Inspect {r.triggerCaseId}
+                  </button>
+                </p>
+              ))}
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void navigate({ to: "/history" })}
+            >
+              Review Affected Cases
+            </Button>
+          </div>
+        </Panel>
+      )}
 
       {/* 5 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

@@ -202,6 +202,33 @@
         }
       }
     },
+    "/api/v1/reconsiderations": {
+      "get": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Get Reconsideration Alerts",
+        "description": "Proactively identifies previously approved substitutions whose candidate part\nsubsequently recorded a verified failure.",
+        "operationId": "get_reconsideration_alerts_api_v1_reconsiderations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Get Reconsideration Alerts Api V1 Reconsiderations Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/memories/timeline": {
       "get": {
         "tags": [
@@ -383,6 +410,45 @@
   },
   "components": {
     "schemas": {
+      "AffectedCaseRef": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "candidate_part_uid": {
+            "type": "string",
+            "title": "Candidate Part Uid"
+          },
+          "engineer_name": {
+            "type": "string",
+            "title": "Engineer Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "asset_id",
+          "facility_id",
+          "candidate_part_uid",
+          "engineer_name",
+          "created_at"
+        ],
+        "title": "AffectedCaseRef"
+      },
       "AnalyzeRequest": {
         "properties": {
           "facility_id": {
@@ -459,6 +525,36 @@
           "advisory_disclaimer": {
             "type": "string",
             "title": "Advisory Disclaimer"
+          },
+          "clarification_required": {
+            "type": "boolean",
+            "title": "Clarification Required",
+            "default": false
+          },
+          "clarification_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarification Question"
+          },
+          "missing_critical_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Critical Fields"
+          },
+          "investigation_steps": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationStep"
+            },
+            "type": "array",
+            "title": "Investigation Steps"
           },
           "candidates": {
             "items": {
@@ -955,6 +1051,50 @@
         ],
         "title": "HealthResponse"
       },
+      "InvestigationStep": {
+        "properties": {
+          "tool_name": {
+            "type": "string",
+            "title": "Tool Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "skipped",
+              "clarification_needed"
+            ],
+            "title": "Status",
+            "default": "completed"
+          },
+          "findings_count": {
+            "type": "integer",
+            "title": "Findings Count",
+            "default": 0
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "tool_name",
+          "title",
+          "summary"
+        ],
+        "title": "InvestigationStep",
+        "description": "Real tool invocation and summarized finding recorded during analysis."
+      },
       "OperatingContext": {
         "properties": {
           "duty_cycle": {
@@ -1107,6 +1247,24 @@
               }
             ],
             "title": "Hindsight Retain Payload"
+          },
+          "reconsideration_alert": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconsideration Alert"
+          },
+          "affected_cases": {
+            "items": {
+              "$ref": "#/components/schemas/AffectedCaseRef"
+            },
+            "type": "array",
+            "title": "Affected Cases"
           },
           "message": {
             "type": "string",

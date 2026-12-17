@@ -11,12 +11,12 @@ export interface Facility {
 }
 
 export type DutyCycle = "Continuous 24/7" | "Heavy Intermittent" | "Light Duty";
-export type Vibration = "Low" | "Medium" | "High";
+export type Vibration = "Low" | "Medium" | "High" | "Unknown";
 export type Voltage = "415V 3-Phase" | "240V Single-Phase";
 export type Environment = "High Dust / Dry" | "Humid / Washdown" | "Clean Indoor";
 
 export const DUTY_CYCLES: DutyCycle[] = ["Continuous 24/7", "Heavy Intermittent", "Light Duty"];
-export const VIBRATION_LEVELS: Vibration[] = ["Low", "Medium", "High"];
+export const VIBRATION_LEVELS: Vibration[] = ["Low", "Medium", "High", "Unknown"];
 export const VOLTAGES: Voltage[] = ["415V 3-Phase", "240V Single-Phase"];
 export const ENVIRONMENTS: Environment[] = ["High Dust / Dry", "Humid / Washdown", "Clean Indoor"];
 
@@ -156,6 +156,25 @@ export const STATUS_LABELS: Record<AnalysisStatus, string> = {
   memory_off: "Memory Disabled — Datasheet Match Only",
 };
 
+export interface InvestigationStep {
+  toolName: string;
+  title: string;
+  summary: string;
+  status: "completed" | "skipped" | "clarification_needed";
+  findingsCount: number;
+  durationMs: number;
+}
+
+export interface ReconsiderationAlert {
+  triggerCaseId: string;
+  candidatePartUid: string;
+  outcomeStatus: string;
+  recordedDate: string;
+  affectedCount: number;
+  affectedCaseIds: string[];
+  message: string;
+}
+
 export interface AnalysisResult {
   request: AnalysisRequest;
   memoryEnabled: boolean;
@@ -163,6 +182,10 @@ export interface AnalysisResult {
   summary: string;
   candidates: CandidateResult[];
   recalledCaseIds: string[];
+  clarificationRequired?: boolean;
+  clarificationQuestion?: string | null;
+  missingCriticalFields?: string[];
+  investigationSteps?: InvestigationStep[];
 }
 
 export interface ComparisonKpis {

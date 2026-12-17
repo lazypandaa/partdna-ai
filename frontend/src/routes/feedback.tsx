@@ -36,6 +36,7 @@ function OutcomeFeedbackPage() {
     retain,
     retaining,
     openCase,
+    reconsiderations,
   } = usePartDna();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -86,6 +87,29 @@ function OutcomeFeedbackPage() {
           <Plus className="mr-1.5 size-4" /> Record Replacement Outcome
         </Button>
       </div>
+
+      {/* D. Recommendation Reconsideration Alerts */}
+      {reconsiderations.length > 0 && (
+        <Panel className="border-l-4 border-l-amber-600 bg-amber-50/70 p-4">
+          <p className="text-xs font-bold tracking-wide text-amber-900 uppercase">
+            Recommendation Reconsideration Advised
+          </p>
+          <div className="mt-1 space-y-1">
+            {reconsiderations.map((r) => (
+              <p key={r.triggerCaseId} className="text-sm text-amber-950">
+                {r.message}{" "}
+                <button
+                  type="button"
+                  onClick={() => openCase(r.triggerCaseId)}
+                  className="cursor-pointer font-mono text-xs font-semibold underline"
+                >
+                  Inspect {r.triggerCaseId}
+                </button>
+              </p>
+            ))}
+          </div>
+        </Panel>
+      )}
 
       {/* 6 KPI Summary Cards */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

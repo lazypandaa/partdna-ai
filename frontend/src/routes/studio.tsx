@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  AlertTriangle,
   ArrowRight,
   ArrowUpDown,
+  CheckCircle2,
+  Cpu,
   Loader2,
   Sparkles,
   X,
@@ -370,6 +373,32 @@ function ReplacementStudioPage() {
     analyze();
   };
 
+  const rows = useMemo(() => {
+    const list = analysis?.candidates ?? [];
+    const filtered = list.filter((c) => {
+      const matchTab =
+        filter === "All" ||
+        (filter === "Active" && c.gate.pass) ||
+        (filter === "Pass" && c.gate.pass) ||
+        (filter === "Blocked" && !c.gate.pass) ||
+        (filter === "Verify" &&
+          (c.verdict === "unknown" || c.verdict === "review" || c.verdict === "conflicting"));
+      const q = query.trim().toLowerCase();
+      const matchQ =
+        !q ||
+        `${c.part.id} ${c.part.revision} ${c.part.manufacturer} ${c.verdictLabel}`
+          .toLowerCase()
+          .includes(q);
+      return matchTab && matchQ;
+    });
+    if (sortLead) {
+      return [...filtered].sort(
+        (a, b) => (a.part.leadTimeWeeks ?? 999) - (b.part.leadTimeWeeks ?? 999),
+      );
+    }
+    return filtered;
+  }, [analysis?.candidates, filter, query, sortLead]);
+
   if (showForm || (!analysis && !busy)) {
     return (
       <div className="space-y-5">
@@ -563,31 +592,6 @@ function ReplacementStudioPage() {
     (c) => c.verdict === "unknown" || c.verdict === "review" || c.verdict === "conflicting",
   ).length;
 
-  const rows = useMemo(() => {
-    const filtered = res.candidates.filter((c) => {
-      const matchTab =
-        filter === "All" ||
-        (filter === "Active" && c.gate.pass) ||
-        (filter === "Pass" && c.gate.pass) ||
-        (filter === "Blocked" && !c.gate.pass) ||
-        (filter === "Verify" &&
-          (c.verdict === "unknown" || c.verdict === "review" || c.verdict === "conflicting"));
-      const q = query.trim().toLowerCase();
-      const matchQ =
-        !q ||
-        `${c.part.id} ${c.part.revision} ${c.part.manufacturer} ${c.verdictLabel}`
-          .toLowerCase()
-          .includes(q);
-      return matchTab && matchQ;
-    });
-    if (sortLead) {
-      return [...filtered].sort(
-        (a, b) => (a.part.leadTimeWeeks ?? 999) - (b.part.leadTimeWeeks ?? 999),
-      );
-    }
-    return filtered;
-  }, [res.candidates, filter, query, sortLead]);
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -617,6 +621,83 @@ function ReplacementStudioPage() {
         </div>
         <ContextStrip context={res.request} />
       </Panel>
+
+      {/* B. Autonomous Clarification Banner */}
+      {res.clarificationRequired && res.clarificationQuestion && (
+        <Panel className="border-l-4 border-l-amber-500 bg-amber-50/70 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-amber-900 uppercase">
+                <AlertTriangle className="size-4" />
+                Autonomous Clarification Required
+              </p>
+              <p className="text-sm font-medium text-amber-950">{res.clarificationQuestion}</p>
+            </div>
+            {res.missingCriticalFields?.includes("vibration_level") && (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Provide operating vibration level"
+                  value={form.vibration}
+                  onChange={(e) => updateForm({ vibration: e.target.value as Vibration })}
+                  className="h-9 rounded-md border border-amber-300 bg-white px-2.5 text-xs font-semibold text-[#172033]"
+                >
+                  {VIBRATION_LEVELS.map((v) => (
+                    <option key={v} value={v}>
+                      Vibration: {v}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  size="sm"
+                  onClick={analyze}
+                  disabled={form.vibration === "Unknown" || busy}
+                  className="bg-amber-700 text-white hover:bg-amber-800"
+                >
+                  Provide &amp; Re-analyze
+                </Button>
+              </div>
+            )}
+          </div>
+        </Panel>
+      )}
+
+      {/* E. Visible Agent Investigation Panel (Actual Tool Activity) */}
+      {res.investigationSteps && res.investigationSteps.length > 0 && (
+        <Panel className="p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-bold tracking-wide text-[#172033] uppercase">
+              <Cpu className="size-4 text-[#0f766e]" />
+              Agent Investigation
+            </h3>
+            <span className="font-mono text-xs text-[#52637a]">
+              {res.investigationSteps.length} dynamic tool calls executed
+            </span>
+          </div>
+          <ol className="space-y-2.5">
+            {res.investigationSteps.map((step, idx) => (
+              <li
+                key={`${step.toolName}-${idx}`}
+                className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[#e0e7ef] bg-slate-50/70 px-3.5 py-2.5"
+              >
+                <div className="flex items-start gap-2.5">
+                  {step.status === "clarification_needed" ? (
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                  ) : (
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#0f766e]" />
+                  )}
+                  <div>
+                    <p className="text-sm font-semibold text-[#172033]">{step.title}</p>
+                    <p className="text-xs text-[#52637a]">{step.summary}</p>
+                  </div>
+                </div>
+                <span className="font-mono text-[11px] text-[#52637a]">
+                  {step.toolName} · {step.durationMs}ms
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      )}
 
       {/* 5 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">

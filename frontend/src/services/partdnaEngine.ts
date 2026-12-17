@@ -33,7 +33,7 @@ const DUTY_RANK: Record<DutyCycle, number> = {
   "Heavy Intermittent": 1,
   "Continuous 24/7": 2,
 };
-const VIBRATION_RANK: Record<Vibration, number> = { Low: 0, Medium: 1, High: 2 };
+const VIBRATION_RANK: Record<Vibration, number> = { Low: 0, Medium: 1, High: 2, Unknown: 1 };
 
 /** A verified success counts as proof only after this many days in comparable duty. */
 export const PROVEN_MIN_DAYS = 90;

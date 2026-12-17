@@ -22,6 +22,7 @@ import type {
   OperatingContext,
   Outcome,
   PendingFollowUp,
+  ReconsiderationAlert,
 } from "@/services/partdnaTypes";
 
 export const CURRENT_USER_ROLE = "Maintenance Engineer";
@@ -50,7 +51,6 @@ export type DemoStep = 1 | 2 | 3 | 4 | 5;
 export type AnalysisPhase = 0 | 1 | 2 | 3;
 
 const today = () => new Date().toISOString().slice(0, 10);
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function contextOfAsset(asset: Asset): OperatingContext {
   return {
@@ -126,6 +126,7 @@ interface Store extends Bootstrap {
 
   backendHealth: BackendHealth;
   apiError: string | null;
+  reconsiderations: ReconsiderationAlert[];
 }
 
 const PartDnaContext = createContext<Store | null>(null);
@@ -181,6 +182,7 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
     databaseStatus: "unknown",
   });
   const [apiError, setApiError] = useState<string | null>(null);
+  const [reconsiderations, setReconsiderations] = useState<ReconsiderationAlert[]>([]);
 
   // Latest values for async handlers, so a slow response never reads stale state.
   const latest = useRef({ facilityId, memoryOn, form, analysis, feedback });
@@ -189,8 +191,12 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([partdnaApi.getHealth(), partdnaApi.getBootstrap()])
-      .then(([health, data]) => {
+    void Promise.all([
+      partdnaApi.getHealth(),
+      partdnaApi.getBootstrap(),
+      partdnaApi.listReconsiderations().catch(() => []),
+    ])
+      .then(([health, data, recon]) => {
         if (cancelled) return;
         setBackendHealth(health);
         setApiError(
@@ -206,6 +212,7 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
         });
         setMemories(data.memories);
         setPending(data.pending);
+        setReconsiderations(recon);
       })
       .catch((err) => {
         if (cancelled) return;
@@ -236,21 +243,12 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
           setAnalysis(null);
           setDecisions({});
           setPhase(1);
-          await sleep(650);
-          if (!isCurrent()) return;
-          setPhase(2);
-          await sleep(650);
-          if (!isCurrent()) return;
-          setPhase(3);
         }
-        const [result] = await Promise.all([
-          partdnaApi.analyzeCase(request, {
-            memoryEnabled: options.memoryEnabled,
-            logRecall: options.animate,
-            today: today(),
-          }),
-          options.animate ? sleep(550) : Promise.resolve(),
-        ]);
+        const result = await partdnaApi.analyzeCase(request, {
+          memoryEnabled: options.memoryEnabled,
+          logRecall: options.animate,
+          today: today(),
+        });
         if (!isCurrent()) return;
         setAnalysis(result);
         setHighlightKey(options.highlight ?? null);
@@ -408,16 +406,24 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
             notes: draft.notes,
             engineer: followUp?.engineer ?? CURRENT_USER_ROLE,
           });
-          const [nextMemories, nextPending] = await Promise.all([
+          const [nextMemories, nextPending, nextRecon] = await Promise.all([
             partdnaApi.listMemories(),
             partdnaApi.listPendingFollowUps(),
+            partdnaApi.listReconsiderations().catch(() => []),
           ]);
           setMemories(nextMemories);
           setPending(nextPending);
+          setReconsiderations(nextRecon);
           if (record.verified) {
             toast.success(
               `Outcome retained in Hindsight Memory (${record.caseId}). Future recalls updated.`,
             );
+            const triggered = nextRecon.find((r) => r.triggerCaseId === record.caseId);
+            if (triggered) {
+              toast.warning("Recommendation Reconsideration Advised", {
+                description: triggered.message,
+              });
+            }
           } else {
             toast.warning(`Field report stored as quarantined (${record.caseId}).`, {
               description: "It is not used as established fact until an engineer verifies it.",
@@ -496,6 +502,7 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
       },
       backendHealth,
       apiError,
+      reconsiderations,
     };
   }, [
     reference,
@@ -514,6 +521,7 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
     activeDemoStep,
     backendHealth,
     apiError,
+    reconsiderations,
     navigate,
     runAnalysis,
     refreshAnalysis,
