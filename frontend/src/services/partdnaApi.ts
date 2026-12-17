@@ -36,7 +36,7 @@ import type {
 } from "./partdnaTypes";
 
 export const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+  import.meta.env["VITE_API_BASE_URL"] || "http://127.0.0.1:8000";
 
 export interface BackendHealth {
   connected: boolean;
@@ -73,7 +73,7 @@ function toFrontendFacilityId(id: string): FacilityId {
 function toBackendPartUid(partKey: string): string {
   // e.g. "DRV-520|Rev A" -> "DRV-520-REV-A"
   if (!partKey.includes("|")) return partKey;
-  const [id, rev] = partKey.split("|");
+  const [id = "", rev = ""] = partKey.split("|");
   const normalizedRev = rev.trim().toUpperCase().replace(/\s+/g, "-");
   return `${id.trim()}-${normalizedRev}`;
 }
@@ -156,14 +156,15 @@ function toBackendContext(ctx: OperatingContext) {
 
 function toFrontendContext(raw: Record<string, any>): OperatingContext {
   return {
-    dutyCycle: toFrontendDuty(raw?.duty_cycle ?? raw?.duty_class),
-    ambientTempC: Number(raw?.ambient_temp_c ?? 40),
+    dutyCycle: toFrontendDuty(raw?.["duty_cycle"] ?? raw?.["duty_class"]),
+    ambientTempC: Number(raw?.["ambient_temp_c"] ?? 40),
     vibration: toFrontendVibration(
-      raw?.vibration_level ?? (raw?.vibration_mm_s != null ? `${raw.vibration_mm_s} mm/s` : undefined),
+      raw?.["vibration_level"] ??
+        (raw?.["vibration_mm_s"] != null ? `${raw["vibration_mm_s"]} mm/s` : undefined),
     ),
-    requiredTorqueNm: Number(raw?.required_torque_nm ?? raw?.min_torque_nm ?? 180),
-    voltage: toFrontendVoltage(raw?.required_voltage ?? raw?.required_voltage_v),
-    environment: toFrontendEnvironment(raw?.environment ?? raw?.required_ip_rating),
+    requiredTorqueNm: Number(raw?.["required_torque_nm"] ?? raw?.["min_torque_nm"] ?? 180),
+    voltage: toFrontendVoltage(raw?.["required_voltage"] ?? raw?.["required_voltage_v"]),
+    environment: toFrontendEnvironment(raw?.["environment"] ?? raw?.["required_ip_rating"]),
   };
 }
 
@@ -412,7 +413,7 @@ export const partdnaApi = {
     const facilities: Facility[] = (registry.facilities || []).map((f: any) => ({
       id: toFrontendFacilityId(f.id),
       name: f.name,
-      city: String(f.location || "").split(",")[0].trim() || f.location,
+      city: (String(f.location || "").split(",")[0] ?? "").trim() || f.location,
       label: f.name,
     }));
 

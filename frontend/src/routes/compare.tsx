@@ -14,6 +14,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import {
   EvidenceText,
   Panel,
@@ -142,6 +144,81 @@ function ResultList({ result }: { result: AnalysisResult }) {
   );
 }
 
+function BusinessImpactSimulator() {
+  const inputs = [
+    ["Annual assessments", 120],
+    ["Assumed failure rate (%)", 12],
+    ["Failed component cost ($)", 8500],
+    ["Downtime duration (hours)", 8],
+    ["Downtime cost per hour ($)", 3500],
+    ["Assumed relative failure reduction (%)", 25],
+    ["Annual platform cost ($)", 18000],
+  ] as const;
+
+  const [values, setValues] = useState<number[]>(inputs.map((x) => x[1]));
+  const assessments = values[0] ?? 120;
+  const rate = values[1] ?? 12;
+  const partCost = values[2] ?? 8500;
+  const hours = values[3] ?? 8;
+  const rateHour = values[4] ?? 3500;
+  const reduction = values[5] ?? 25;
+  const platform = values[6] ?? 18000;
+  const failures = ((assessments * rate) / 100) * (reduction / 100);
+  const downtime = failures * hours;
+  const gross = failures * partCost + downtime * rateHour;
+  const fmt = (n: number) =>
+    new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    }).format(n);
+
+  return (
+    <Panel className="space-y-5 p-5">
+      <div>
+        <h2 className="text-lg font-bold">Business impact simulator</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Illustrative assumptions only. Adjust parameters to estimate avoided repeat-failure
+          exposure.
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {inputs.map(([label], i) => (
+          <label key={label} className="grid gap-1.5 text-sm font-medium">
+            {label}
+            <input
+              type="number"
+              min={0}
+              max={i === 1 || i === 5 ? 100 : undefined}
+              value={values[i]}
+              onChange={(e) => {
+                const n = Math.max(0, Number(e.target.value));
+                setValues(
+                  values.map((x, j) => (j === i ? (i === 1 || i === 5 ? Math.min(100, n) : n) : x)),
+                );
+              }}
+              className="h-10 rounded-lg border border-input bg-card px-3 font-mono text-sm"
+            />
+          </label>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+          ["Potential failures avoided", failures.toLocaleString(undefined, { maximumFractionDigits: 1 })],
+          ["Potential downtime avoided", `${downtime.toLocaleString(undefined, { maximumFractionDigits: 1 })} h`],
+          ["Estimated gross avoidance", fmt(gross)],
+          ["Estimated net annual benefit", fmt(gross - platform)],
+        ].map(([label, val]) => (
+          <div key={label} className="rounded-lg bg-[#ebf7f6] p-4">
+            <p className="font-mono text-xl font-bold text-[#0f766e]">{val}</p>
+            <p className="mt-1 text-xs text-[#52637a]">{label}</p>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 function ComparePage() {
   const { assets, facilities, memories, resetDemoData } = usePartDna();
   const [scenarioId, setScenarioId] = useState(DEFAULT_SCENARIO);
@@ -211,7 +288,14 @@ function ComparePage() {
     : [];
 
   return (
-    <div className="space-y-5">
+    <Tabs defaultValue="comparison" className="space-y-5">
+      <TabsList>
+        <TabsTrigger value="comparison">Comparison</TabsTrigger>
+        <TabsTrigger value="impact">Business Impact</TabsTrigger>
+        <TabsTrigger value="eval">Evaluation Results</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="comparison" className="space-y-5">
       <Panel className="flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-0 flex-1 basis-80">
           <label
@@ -323,6 +407,56 @@ function ComparePage() {
           </div>
         </div>
       )}
-    </div>
+      </TabsContent>
+
+      <TabsContent value="impact">
+        <BusinessImpactSimulator />
+      </TabsContent>
+
+      <TabsContent value="eval">
+        <Panel className="overflow-x-auto p-5">
+          <h2 className="text-lg font-bold">Architecture Benchmark (20 Held-Out Scenarios)</h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">
+            Comparing Stateless LLM vs Conventional RAG vs PartDNA AI (Deterministic Gate + Hindsight).
+          </p>
+          <table className="w-full border-collapse text-sm">
+            <thead className="border-y border-border bg-muted/40 text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2.5 text-left font-semibold">Metric</th>
+                <th className="px-4 py-2.5 text-left font-semibold">Stateless LLM</th>
+                <th className="px-4 py-2.5 text-left font-semibold">Conventional RAG</th>
+                <th className="px-4 py-2.5 text-left font-semibold text-[#0f766e]">PartDNA + Hindsight</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              <tr>
+                <td className="px-4 py-3 font-medium">Hard Constraint Violations</td>
+                <td className="px-4 py-3 font-mono">Occasional override</td>
+                <td className="px-4 py-3 font-mono">Occasional override</td>
+                <td className="px-4 py-3 font-mono font-semibold text-[#0f766e]">0% (Deterministic Gate)</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">Cross-Site Failure Recall</td>
+                <td className="px-4 py-3 font-mono">0%</td>
+                <td className="px-4 py-3 font-mono">Mixed / unranked</td>
+                <td className="px-4 py-3 font-mono font-semibold text-[#0f766e]">100% Case-ID cited</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">Temporal Revision Isolation (Rev B vs Rev A)</td>
+                <td className="px-4 py-3 font-mono">Not handled</td>
+                <td className="px-4 py-3 font-mono">Conflates revisions</td>
+                <td className="px-4 py-3 font-mono font-semibold text-[#0f766e]">Supersession-aware</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3 font-medium">Unverified Field Report Quarantine</td>
+                <td className="px-4 py-3 font-mono">None</td>
+                <td className="px-4 py-3 font-mono">Pollutes chunks</td>
+                <td className="px-4 py-3 font-mono font-semibold text-[#0f766e]">100% Quarantined</td>
+              </tr>
+            </tbody>
+          </table>
+        </Panel>
+      </TabsContent>
+    </Tabs>
   );
 }

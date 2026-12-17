@@ -1,400 +1,611 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BrainCircuit, CheckCircle2, Database, Loader2, ScanSearch, Sparkles } from "lucide-react";
-
-import { CandidateCard } from "@/components/partdna/candidate-card";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  EvidenceText,
-  FieldLabel,
-  Panel,
-  SelectField,
-  StatusBadge,
-  type Tone,
-} from "@/components/partdna/bits";
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  ArrowUpDown,
+  ArrowUpRight,
+  Box,
+  Clock,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+
+import { Panel, StatusBadge } from "@/components/partdna/bits";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import {
-  DUTY_CYCLES,
-  ENVIRONMENTS,
-  STATUS_LABELS,
-  VIBRATION_LEVELS,
-  VOLTAGES,
-  type AnalysisStatus,
-  type DutyCycle,
-  type Environment,
-  type Voltage,
-} from "@/services/partdnaTypes";
-import { usePartDna, type AnalysisPhase } from "@/state/partdna-store";
+import { usePartDna } from "@/state/partdna-store";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Case Intake & Analysis — PartDNA AI" },
+      { title: "Command Center — PartDNA AI" },
       {
         name: "description",
         content:
-          "Request a substitute for an obsolete drive module and get spec-gated, memory-backed recommendations with Case ID provenance.",
+          "Industrial Intelligence Command Center: monitor asset replacement risks, prevent repeat failures, and launch Replacement Studio assessments.",
       },
-      { property: "og:title", content: "Case Intake & Analysis — PartDNA AI" },
-      {
-        property: "og:description",
-        content:
-          "Spec-gated, memory-backed spare-part substitution recommendations with Case ID provenance.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: CaseIntakePage,
+  component: CommandCenterPage,
 });
 
-const TEMP_MIN = 15;
-const TEMP_MAX = 65;
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-const STEPS = [
-  { icon: Database, label: "Running Deterministic Spec Gate (PostgreSQL)..." },
-  { icon: BrainCircuit, label: "Recalling Experiential Memory (Hindsight)..." },
-  { icon: Sparkles, label: "Synthesizing Evidence Brief (Reflect)..." },
-];
-
-const STATUS_TONE: Record<AnalysisStatus, Tone> = {
-  evidence: "success",
-  conflicting: "warning",
-  uncertain: "warning",
-  memory_off: "neutral",
-};
-
-function AdvisoryStrip() {
+function Blueprint() {
   return (
-    <p className="rounded-b-lg border-t border-warning/40 bg-warning/15 px-4 py-2 text-xs font-medium text-warning-strong">
-      Advisory Only: PartDNA does not authorize physical installation. Human engineering approval is
-      required.
-    </p>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 570 210"
+      className="pointer-events-none absolute top-0 right-0 h-full w-[56%] opacity-70 max-sm:hidden"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <defs>
+        <pattern id="blueprint-grid" width="19" height="19" patternUnits="userSpaceOnUse">
+          <path d="M19 0H0v19" fill="none" stroke="#46739b" strokeOpacity=".32" strokeWidth=".7" />
+        </pattern>
+        <linearGradient id="grid-fade">
+          <stop stopColor="white" stopOpacity="0" />
+          <stop offset=".34" stopColor="white" />
+          <stop offset="1" stopColor="white" />
+        </linearGradient>
+        <mask id="motor-fade">
+          <rect width="570" height="210" fill="url(#grid-fade)" />
+        </mask>
+      </defs>
+      <g mask="url(#motor-fade)">
+        <rect width="570" height="210" fill="url(#blueprint-grid)" />
+        <g fill="none" stroke="#4cafbf" strokeWidth="1.05" strokeLinejoin="round">
+          <path
+            strokeDasharray="4 5"
+            opacity=".65"
+            d="M44 169 485 47M148 190h353M211 14v177M425 14v177M132 48h380"
+          />
+          <path
+            opacity=".65"
+            d="M172 175 429 100l45 32-247 68z M172 175v8l55 23 247-68v-6m-247 68v6 M219 161l1-23 30-8 11 21m123-37 4-23 21-7 17 17"
+          />
+          <path
+            fill="#102942"
+            d="M230 71 396 25c27-8 54 6 67 31s4 48-20 56l-166 48z"
+          />
+          <ellipse cx="413" cy="69" rx="51" ry="40" transform="rotate(45 413 69)" />
+          {Array.from({ length: 7 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${234 + i * 4} ${73 + i * 11} ${393 + i * 5} ${29 + i * 10} q11 -3 16 1 l-163 46`}
+            />
+          ))}
+          <ellipse
+            cx="252"
+            cy="115"
+            rx="53"
+            ry="42"
+            transform="rotate(49 252 115)"
+            fill="#132d44"
+          />
+          <ellipse cx="252" cy="115" rx="43" ry="34" transform="rotate(49 252 115)" />
+          <ellipse cx="252" cy="115" rx="27" ry="21" transform="rotate(49 252 115)" />
+          <path
+            fill="#173850"
+            d="m181 128 65-18c9-2 16 10 11 16l-68 19z"
+          />
+          <ellipse
+            cx="184"
+            cy="137"
+            rx="10"
+            ry="8"
+            transform="rotate(55 184 137)"
+            fill="#173850"
+          />
+          <path
+            fill="#15334d"
+            d="m284 59 57-16 30 15v23l-55 15-32-16z m0 0 32 16 55-17m-55 17v21 m-21-37 47-13 22 12-48 13z"
+          />
+          {[
+            [226, 88],
+            [271, 93],
+            [276, 140],
+            [230, 135],
+            [428, 36],
+            [448, 87],
+          ].map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="3" />
+          ))}
+          <path opacity=".7" d="M124 147h36m-32-4v8 M467 61h52m-6-4v8M290 23h55m-50-3v6" />
+        </g>
+        <g fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#83c4d0">
+          <text x="104" y="140">
+            A-01
+          </text>
+          <text x="477" y="54">
+            DRIVE END
+          </text>
+          <text x="356" y="181">
+            FIG 01 / DRIVE ASSEMBLY
+          </text>
+        </g>
+      </g>
+    </svg>
   );
 }
 
-function ProgressSteps({ phase }: { phase: AnalysisPhase }) {
-  return (
-    <Panel>
-      <ol className="space-y-3 p-5" aria-live="polite">
-        {STEPS.map((step, index) => {
-          const number = index + 1;
-          const done = phase > number;
-          const active = phase === number;
-          return (
-            <li
-              key={step.label}
-              className={cn(
-                "flex items-center gap-3 text-sm",
-                done
-                  ? "text-success-strong"
-                  : active
-                    ? "text-foreground"
-                    : "text-muted-foreground/60",
-              )}
-            >
-              <span
-                className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-full border",
-                  done
-                    ? "border-success/40 bg-success/10"
-                    : active
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-muted",
-                )}
-              >
-                {done ? (
-                  <CheckCircle2 className="size-4" />
-                ) : active ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <step.icon className="size-4" />
-                )}
-              </span>
-              <span className={cn(active && "font-medium")}>{step.label}</span>
-            </li>
-          );
-        })}
-      </ol>
-      <AdvisoryStrip />
-    </Panel>
-  );
-}
-
-function IntakeFormCard() {
-  const {
-    facilityId,
-    facilities,
-    obsoleteComponents,
-    assets,
-    form,
-    updateForm,
-    selectAsset,
-    selectObsoleteComponent,
-    analyze,
-    phase,
-  } = usePartDna();
-  const facility = facilities.find((f) => f.id === facilityId);
-  const assetOptions = assets
-    .filter((a) => a.facilityId === facilityId && a.obsoletePartId === form.obsoletePartId)
-    .map((a) => ({ value: a.id, label: `${a.name} (${a.id})` }));
-  const busy = phase > 0;
-  const ready = form.assetId !== "" && form.requiredTorqueNm > 0;
-
-  return (
-    <Panel>
-      <header className="border-b border-border px-5 py-4">
-        <h2 className="text-base font-semibold text-foreground">
-          Obsolete Component Substitution Request
-        </h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          {facility?.label}. Choosing an asset fills in its usual operating conditions.
-        </p>
-      </header>
-      <form
-        className="space-y-4 p-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (ready && !busy) analyze();
-        }}
-      >
-        <div>
-          <FieldLabel htmlFor="obsolete-component">Obsolete Component</FieldLabel>
-          <SelectField
-            id="obsolete-component"
-            label="Obsolete Component"
-            value={form.obsoletePartId}
-            onChange={selectObsoleteComponent}
-            options={obsoleteComponents.map((c) => ({
-              value: c.id,
-              label: `${c.name} (${c.status})`,
-            }))}
-          />
-        </div>
-        <div>
-          <FieldLabel htmlFor="target-asset">Target Asset</FieldLabel>
-          <SelectField
-            id="target-asset"
-            label="Target Asset"
-            value={form.assetId}
-            onChange={selectAsset}
-            options={assetOptions}
-            placeholder="No asset at this facility uses this component"
-          />
-        </div>
-
-        <fieldset className="rounded-md border border-border p-4">
-          <legend className="px-1.5 text-xs font-semibold tracking-wide text-foreground uppercase">
-            Operating Context
-          </legend>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-            <div>
-              <FieldLabel htmlFor="duty-cycle">Duty Cycle</FieldLabel>
-              <SelectField
-                id="duty-cycle"
-                label="Duty Cycle"
-                value={form.dutyCycle}
-                onChange={(value) => updateForm({ dutyCycle: value as DutyCycle })}
-                options={DUTY_CYCLES.map((d) => ({ value: d, label: d }))}
-              />
-            </div>
-            <div>
-              <FieldLabel htmlFor="ambient-temp">Ambient Temp (°C)</FieldLabel>
-              <Input
-                id="ambient-temp"
-                type="number"
-                inputMode="numeric"
-                min={TEMP_MIN}
-                max={TEMP_MAX}
-                value={form.ambientTempC}
-                onChange={(event) => {
-                  const value = Number(event.target.value);
-                  if (Number.isFinite(value) && event.target.value !== "") {
-                    updateForm({ ambientTempC: clamp(Math.round(value), TEMP_MIN, TEMP_MAX) });
-                  }
-                }}
-                className="h-9 bg-card font-mono"
-              />
-            </div>
-            <div className="col-span-2 -mt-1">
-              <Slider
-                aria-label="Ambient temperature"
-                min={TEMP_MIN}
-                max={TEMP_MAX}
-                step={1}
-                value={[form.ambientTempC]}
-                onValueChange={(values) => {
-                  const value = values[0];
-                  if (value !== undefined) updateForm({ ambientTempC: value });
-                }}
-              />
-              <div className="mt-1.5 flex justify-between font-mono text-[11px] text-muted-foreground">
-                <span>{TEMP_MIN}°C</span>
-                <span>{TEMP_MAX}°C</span>
-              </div>
-            </div>
-            <div className="col-span-2">
-              <FieldLabel>Vibration Level</FieldLabel>
-              <div
-                role="radiogroup"
-                aria-label="Vibration Level"
-                className="grid grid-cols-3 overflow-hidden rounded-md border border-input"
-              >
-                {VIBRATION_LEVELS.map((level) => (
-                  <button
-                    key={level}
-                    type="button"
-                    role="radio"
-                    aria-checked={form.vibration === level}
-                    onClick={() => updateForm({ vibration: level })}
-                    className={cn(
-                      "h-9 cursor-pointer border-r border-input px-1 text-sm font-medium transition-colors last:border-r-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset",
-                      form.vibration === level
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                    )}
-                  >
-                    {level}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <FieldLabel htmlFor="required-torque">Required Torque (Nm)</FieldLabel>
-              <Input
-                id="required-torque"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={1000}
-                value={form.requiredTorqueNm || ""}
-                onChange={(event) =>
-                  updateForm({
-                    requiredTorqueNm: clamp(Math.round(Number(event.target.value) || 0), 0, 1000),
-                  })
-                }
-                className="h-9 bg-card font-mono"
-              />
-            </div>
-            <div>
-              <FieldLabel htmlFor="voltage">Voltage Requirement</FieldLabel>
-              <SelectField
-                id="voltage"
-                label="Voltage Requirement"
-                value={form.voltage}
-                onChange={(value) => updateForm({ voltage: value as Voltage })}
-                options={VOLTAGES.map((v) => ({ value: v, label: v }))}
-              />
-            </div>
-            <div className="col-span-2">
-              <FieldLabel htmlFor="environment">Environment</FieldLabel>
-              <SelectField
-                id="environment"
-                label="Environment"
-                value={form.environment}
-                onChange={(value) => updateForm({ environment: value as Environment })}
-                options={ENVIRONMENTS.map((e) => ({ value: e, label: e }))}
-              />
-            </div>
-          </div>
-        </fieldset>
-
-        <div>
-          <FieldLabel htmlFor="notes">Additional Notes (optional)</FieldLabel>
-          <Textarea
-            id="notes"
-            rows={3}
-            maxLength={500}
-            value={form.notes}
-            onChange={(event) => updateForm({ notes: event.target.value })}
-            placeholder="Anything the reviewing engineer should know"
-            className="bg-card"
-          />
-        </div>
-
-        <Button type="submit" size="lg" className="w-full" disabled={!ready || busy}>
-          {busy ? <Loader2 className="animate-spin" /> : <ScanSearch />}
-          {busy ? "Analyzing…" : "Analyze & Recall Substitutions"}
-        </Button>
-      </form>
-    </Panel>
-  );
-}
-
-function RecommendationColumn() {
-  const { analysis, phase, assets, facilities, memoryOn } = usePartDna();
-
-  if (phase > 0) return <ProgressSteps phase={phase} />;
-
-  if (!analysis) {
-    return (
-      <Panel>
-        <div className="flex flex-col items-center px-6 py-16 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <BrainCircuit className="size-6" />
-          </span>
-          <h2 className="mt-4 text-base font-semibold text-foreground">
-            Recommendation & Evidence Brief
-          </h2>
-          <p className="mt-1 max-w-md text-sm text-muted-foreground">
-            Fill in the request and press “Analyze & Recall Substitutions”. Each candidate is
-            checked against hard specs first, then against what actually happened in past
-            installations.
-          </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Hindsight Memory is currently {memoryOn ? "ON" : "OFF"}.
-          </p>
-        </div>
-        <AdvisoryStrip />
-      </Panel>
-    );
+function priorityOf(ambientTempC: number, dutyCycle: string) {
+  if (ambientTempC >= 45 || (ambientTempC >= 40 && dutyCycle.toLowerCase().includes("continuous"))) {
+    return "Critical" as const;
   }
-
-  const asset = assets.find((a) => a.id === analysis.request.assetId);
-  const facility = facilities.find((f) => f.id === analysis.request.facilityId);
-
-  return (
-    <div className="space-y-4">
-      <Panel>
-        <div className="p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <Sparkles className="size-4 text-primary" />
-              Agent Reflection Summary
-            </h2>
-            <StatusBadge tone={STATUS_TONE[analysis.status]} className="px-3 py-1 text-sm">
-              {STATUS_LABELS[analysis.status]}
-            </StatusBadge>
-          </div>
-          <p className="mt-3 text-[15px] leading-relaxed text-foreground" data-testid="summary">
-            <EvidenceText text={analysis.summary} />
-          </p>
-          <p className="mt-3 font-mono text-xs text-muted-foreground">
-            {facility?.name} · {asset?.name ?? analysis.request.assetId} ({analysis.request.assetId}
-            ) · {analysis.request.ambientTempC}°C · {analysis.request.dutyCycle} ·{" "}
-            {analysis.request.voltage} · {analysis.request.requiredTorqueNm} Nm
-          </p>
-        </div>
-        <AdvisoryStrip />
-      </Panel>
-
-      {analysis.candidates.map((candidate) => (
-        <CandidateCard key={candidate.part.key} candidate={candidate} />
-      ))}
-    </div>
-  );
+  if (ambientTempC >= 38 || dutyCycle.toLowerCase().includes("continuous")) {
+    return "High" as const;
+  }
+  return "Standard" as const;
 }
 
-function CaseIntakePage() {
+function CommandCenterPage() {
+  const navigate = useNavigate();
+  const {
+    facilities,
+    assets,
+    obsoleteComponents,
+    memories,
+    pending,
+    facilityId,
+    selectAsset,
+    openCase,
+    backendHealth,
+  } = usePartDna();
+
+  const [scopeAll, setScopeAll] = useState(true);
+  const [priorityFilter, setPriorityFilter] = useState<"All" | "Critical" | "High" | "Standard">(
+    "All",
+  );
+  const [sortDesc, setSortDesc] = useState(true);
+  const [facilityFilter, setFacilityFilter] = useState<string>("");
+
+  const scopedAssets = useMemo(
+    () =>
+      assets.filter(
+        (a) =>
+          (scopeAll || a.facilityId === facilityId) &&
+          (!facilityFilter || a.facilityId === facilityFilter),
+      ),
+    [assets, scopeAll, facilityId, facilityFilter],
+  );
+
+  const criticalCount = useMemo(
+    () => scopedAssets.filter((a) => priorityOf(a.ambientTempC, a.dutyCycle) === "Critical").length,
+    [scopedAssets],
+  );
+
+  const verifiedMemories = useMemo(() => memories.filter((m) => m.verified), [memories]);
+  const quarantinedMemories = useMemo(() => memories.filter((m) => !m.verified), [memories]);
+  const failureMemories = useMemo(
+    () =>
+      verifiedMemories.filter(
+        (m) => m.outcome === "failure_overheat" || m.outcome === "failure_wear",
+      ),
+    [verifiedMemories],
+  );
+
+  const filteredAssets = useMemo(() => {
+    const list = scopedAssets.filter(
+      (a) => priorityFilter === "All" || priorityOf(a.ambientTempC, a.dutyCycle) === priorityFilter,
+    );
+    return [...list].sort((a, b) =>
+      sortDesc ? b.ambientTempC - a.ambientTempC : a.ambientTempC - b.ambientTempC,
+    );
+  }, [scopedAssets, priorityFilter, sortDesc]);
+
+  const dutyBuckets = ["Continuous 24/7", "Heavy Intermittent", "Light Duty"] as const;
+
+  const metrics = [
+    {
+      name: "Assets monitored",
+      value: scopedAssets.length,
+      detail: `${criticalCount} critical priority`,
+      icon: Activity,
+      tone: "bg-blue-50 text-blue-700",
+      onClick: () => {
+        setPriorityFilter("All");
+        setFacilityFilter("");
+        document.getElementById("attention")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      },
+    },
+    {
+      name: "Obsolete components",
+      value: obsoleteComponents.length,
+      detail: "Requiring replacement",
+      icon: Box,
+      tone: "bg-amber-50 text-amber-800",
+      onClick: () => void navigate({ to: "/registry" }),
+    },
+    {
+      name: "Pending outcomes",
+      value: pending.length,
+      detail: "Awaiting field feedback",
+      icon: Clock,
+      tone: "bg-indigo-50 text-indigo-700",
+      onClick: () => void navigate({ to: "/feedback" }),
+    },
+    {
+      name: "Verified experiences",
+      value: verifiedMemories.length,
+      detail:
+        backendHealth.memorySource === "hindsight_cloud"
+          ? "Hindsight Cloud synced"
+          : "Local verified memory",
+      icon: ShieldCheck,
+      tone: "bg-teal-50 text-teal-800",
+      onClick: () => void navigate({ to: "/timeline" }),
+    },
+    {
+      name: "Quarantined reports",
+      value: quarantinedMemories.length,
+      detail: "Excluded from recall",
+      icon: ShieldAlert,
+      tone: "bg-slate-100 text-slate-700",
+      onClick: () => void navigate({ to: "/timeline" }),
+    },
+  ];
+
+  const handleAssessAsset = (assetId: string) => {
+    selectAsset(assetId);
+    void navigate({ to: "/studio" });
+  };
+
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)]">
-      <IntakeFormCard />
-      <RecommendationColumn />
+    <div className="mx-auto max-w-[1600px] space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            Industrial Intelligence Command Center
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Monitor replacement risks across facilities, inspect verified Hindsight lessons, and launch
+            Replacement Studio assessments.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant={scopeAll ? "default" : "outline"}
+            size="sm"
+            onClick={() => setScopeAll(true)}
+          >
+            All Facilities ({assets.length})
+          </Button>
+          <Button
+            variant={!scopeAll ? "default" : "outline"}
+            size="sm"
+            onClick={() => setScopeAll(false)}
+          >
+            Active Facility
+          </Button>
+        </div>
+      </div>
+
+      {/* Operational Briefing Hero Banner */}
+      <section className="relative isolate overflow-hidden rounded-xl border border-[#203952] bg-[#101f34] px-6 py-5 text-white sm:px-7">
+        <Blueprint />
+        <div className="relative max-w-[600px]">
+          <p className="mb-2 flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[#82e4d6] uppercase">
+            <span className="size-2 rounded-full bg-[#56d4c4]" />
+            Operational briefing
+          </p>
+          <h3 className="text-2xl leading-tight font-bold tracking-tight">
+            {criticalCount > 0
+              ? `${criticalCount} critical high-duty ${criticalCount === 1 ? "asset requires" : "assets require"} attention`
+              : "All monitored assets within nominal thermal bands"}
+          </h3>
+          <p className="mt-2 max-w-[520px] text-sm leading-relaxed text-[#c5d3e5]">
+            Hindsight holds {verifiedMemories.length} engineer-verified outcomes across{" "}
+            {facilities.length} plants ({failureMemories.length} verified failure patterns flagged).
+            Review experiential evidence in Replacement Studio before approving candidates.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setPriorityFilter(criticalCount > 0 ? "Critical" : "All");
+              setFacilityFilter("");
+              document
+                .getElementById("attention")
+                ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }}
+            className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#83ecdf] hover:text-white"
+          >
+            Review priority assets <ArrowRight className="size-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* 5 KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        {metrics.map((m) => (
+          <button
+            key={m.name}
+            type="button"
+            onClick={m.onClick}
+            className="group flex min-w-0 cursor-pointer flex-col rounded-xl border border-border bg-card p-3.5 text-left shadow-xs transition-colors hover:border-primary/50"
+          >
+            <span className="flex w-full items-center justify-between">
+              <span className={cn("grid size-8 place-items-center rounded-lg", m.tone)}>
+                <m.icon className="size-4" />
+              </span>
+              <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-primary" />
+            </span>
+            <span className="mt-2 text-2xl leading-tight font-bold tracking-tight tabular-nums">
+              {m.value}
+            </span>
+            <span className="mt-1 text-sm font-semibold text-foreground">{m.name}</span>
+            <span className="mt-0.5 text-xs text-muted-foreground">{m.detail}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Attention Table + What Your Organization Has Learned */}
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2.1fr)_minmax(320px,1fr)]">
+        <Panel id="attention" className="min-w-0 overflow-hidden p-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3.5">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-bold tracking-tight">Requires Your Attention</h3>
+                <StatusBadge tone="danger">{scopedAssets.length} assets</StatusBadge>
+              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Select any asset to launch Replacement Studio with pre-filled operating context
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {facilityFilter && (
+                <Button variant="ghost" size="sm" onClick={() => setFacilityFilter("")}>
+                  Clear facility filter
+                </Button>
+              )}
+              <select
+                aria-label="Filter by priority"
+                value={priorityFilter}
+                onChange={(e) =>
+                  setPriorityFilter(e.target.value as "All" | "Critical" | "High" | "Standard")
+                }
+                className="h-9 rounded-md border border-input bg-background px-2.5 text-xs font-medium"
+              >
+                <option value="All">All priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Standard">Standard</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 text-left font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => setSortDesc(!sortDesc)}
+                      className="inline-flex cursor-pointer items-center gap-1 hover:text-foreground"
+                    >
+                      Priority <ArrowUpDown className="size-3.5" />
+                    </button>
+                  </th>
+                  <th className="px-4 py-2.5 text-left font-semibold">Asset / Obsolete Part</th>
+                  <th className="px-4 py-2.5 text-left font-semibold">Facility</th>
+                  <th className="px-4 py-2.5 text-left font-semibold">Operating Context</th>
+                  <th className="px-4 py-2.5 text-right font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {filteredAssets.map((asset) => {
+                  const prio = priorityOf(asset.ambientTempC, asset.dutyCycle);
+                  const fac = facilities.find((f) => f.id === asset.facilityId);
+                  return (
+                    <tr key={asset.id} className="hover:bg-muted/30">
+                      <td className="px-4 py-3">
+                        <StatusBadge
+                          tone={
+                            prio === "Critical"
+                              ? "danger"
+                              : prio === "High"
+                                ? "warning"
+                                : "neutral"
+                          }
+                        >
+                          {prio}
+                        </StatusBadge>
+                      </td>
+                      <td className="min-w-[180px] px-4 py-3">
+                        <div className="font-semibold text-foreground">{asset.name}</div>
+                        <div className="font-mono text-xs text-muted-foreground">
+                          {asset.id} · {asset.obsoletePartId}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">
+                        {fac?.name ?? asset.facilityId}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-foreground">
+                        {asset.ambientTempC}°C · {asset.requiredTorqueNm} Nm · {asset.dutyCycle}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleAssessAsset(asset.id)}
+                          className="inline-flex cursor-pointer items-center gap-1 font-semibold text-primary hover:underline"
+                        >
+                          Assess <ArrowRight className="size-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {filteredAssets.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                      No assets match the current filter.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
+            <span>
+              Showing {filteredAssets.length} of {scopedAssets.length} assets
+            </span>
+            <button
+              type="button"
+              onClick={() => void navigate({ to: "/registry" })}
+              className="inline-flex cursor-pointer items-center gap-1 font-semibold text-primary hover:underline"
+            >
+              View registry <ArrowRight className="size-3.5" />
+            </button>
+          </div>
+        </Panel>
+
+        {/* What Your Organization Has Learned */}
+        <Panel className="overflow-hidden border-t-[3px] border-t-teal-600 p-0">
+          <div className="flex items-start gap-3 border-b border-border bg-teal-50/70 p-4 dark:bg-teal-950/20">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-teal-100 text-teal-800">
+              <Sparkles className="size-4" />
+            </span>
+            <div>
+              <h3 className="text-base font-bold tracking-tight">
+                What Your Organization Has Learned
+              </h3>
+              <p className="mt-0.5 text-xs text-teal-800 dark:text-teal-300">
+                Hindsight verified experiential intelligence
+              </p>
+            </div>
+          </div>
+
+          <div className="divide-y divide-border">
+            {verifiedMemories.slice(0, 4).map((m) => {
+              const isFail = m.outcome === "failure_overheat" || m.outcome === "failure_wear";
+              return (
+                <article key={m.caseId} className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-teal-800 dark:text-teal-300">
+                      {m.partKey.replace("|", " ")}
+                    </span>
+                    <StatusBadge tone={isFail ? "warning" : m.supersedes ? "info" : "success"}>
+                      {isFail ? "Risk pattern" : m.supersedes ? "Revision fix" : "Verified"}
+                    </StatusBadge>
+                  </div>
+                  <p className="mt-1.5 text-sm font-semibold text-foreground">{m.headline}</p>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                    {m.notes}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openCase(m.caseId)}
+                    className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                  >
+                    Inspect {m.caseId} <ArrowRight className="size-3" />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+          <div className="border-t border-border px-4 py-2.5">
+            <button
+              type="button"
+              onClick={() => void navigate({ to: "/timeline" })}
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              Explore memory intelligence <ArrowRight className="size-3.5" />
+            </button>
+          </div>
+        </Panel>
+      </div>
+
+      {/* Facility Risk Overview + Recent Learning */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel className="p-4">
+          <h3 className="text-base font-bold">Facility risk overview</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Click a facility row to filter the attention queue above.
+          </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-xs text-muted-foreground">
+                  <th className="py-2 text-left font-semibold">Facility</th>
+                  {dutyBuckets.map((d) => (
+                    <th key={d} className="px-2 py-2 text-center font-semibold">
+                      {d}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {facilities.map((f) => (
+                  <tr key={f.id}>
+                    <td className="py-2.5 pr-3 font-medium text-foreground">{f.name}</td>
+                    {dutyBuckets.map((d) => {
+                      const hits = assets.filter(
+                        (a) => a.facilityId === f.id && a.dutyCycle === d,
+                      );
+                      const hasCrit = hits.some(
+                        (a) => priorityOf(a.ambientTempC, a.dutyCycle) === "Critical",
+                      );
+                      return (
+                        <td key={d} className="p-1.5 text-center">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setScopeAll(true);
+                              setFacilityFilter(f.id);
+                              document
+                                .getElementById("attention")
+                                ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                            }}
+                            className={cn(
+                              "h-9 w-full cursor-pointer rounded-md font-mono text-xs font-semibold",
+                              hasCrit
+                                ? "bg-red-100 text-red-900"
+                                : hits.length > 0
+                                  ? "bg-amber-100 text-amber-900"
+                                  : "bg-muted text-muted-foreground",
+                            )}
+                          >
+                            {hits.length}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+
+        <Panel className="p-4">
+          <h3 className="text-base font-bold">Recent organizational learning</h3>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Latest verified and quarantined outcome records
+          </p>
+          <div className="mt-2 divide-y divide-border">
+            {memories.slice(0, 4).map((m) => (
+              <button
+                key={m.caseId}
+                type="button"
+                onClick={() => openCase(m.caseId)}
+                className="flex min-h-11 w-full cursor-pointer items-center gap-3 py-2.5 text-left text-sm hover:text-primary"
+              >
+                <StatusBadge tone={m.verified ? "info" : "warning"}>
+                  {m.verified ? "Verified" : "Quarantined"}
+                </StatusBadge>
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="font-mono text-xs font-semibold">{m.caseId}</span> ·{" "}
+                  {m.partKey.replace("|", " ")} ({m.observationDays}d)
+                </span>
+                {!m.verified && <AlertTriangle className="size-4 shrink-0 text-amber-600" />}
+                <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
+              </button>
+            ))}
+          </div>
+        </Panel>
+      </div>
     </div>
   );
 }

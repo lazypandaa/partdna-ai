@@ -295,7 +295,7 @@ export function PartDnaProvider({ children }: { children: ReactNode }) {
       if (memoryState) setMemories(await partdnaApi.setDemoMemoryState(memoryState));
       setMemoryOnState(true);
       applyAsset(asset);
-      void navigate({ to: "/" });
+      void navigate({ to: "/studio" });
       await runAnalysis(
         { ...formForAsset(asset), facilityId: asset.facilityId },
         { memoryEnabled: true, animate: true, highlight },

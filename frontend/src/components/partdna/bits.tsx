@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { Outcome, Part } from "@/services/partdnaTypes";
 import { usePartDna } from "@/state/partdna-store";
 
-export type Tone = "success" | "warning" | "danger" | "memory" | "cyan" | "neutral";
+export type Tone = "success" | "warning" | "danger" | "memory" | "cyan" | "neutral" | "info";
 
 export const TONE_CLASSES: Record<Tone, string> = {
   success: "border-success/35 bg-success/10 text-success-strong",
@@ -19,6 +19,7 @@ export const TONE_CLASSES: Record<Tone, string> = {
   danger: "border-destructive/30 bg-destructive/10 text-destructive-strong",
   memory: "border-primary/25 bg-primary/8 text-memory-strong",
   cyan: "border-cyan/45 bg-cyan/10 text-cyan-strong",
+  info: "border-cyan/45 bg-cyan/10 text-cyan-strong",
   neutral: "border-border bg-muted text-muted-foreground",
 };
 
@@ -44,9 +45,17 @@ export function StatusBadge({
   );
 }
 
-export function Panel({ className, children }: { className?: string; children: ReactNode }) {
+export function Panel({
+  id,
+  className,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className={cn("rounded-lg border border-border bg-card shadow-xs", className)}>
+    <section id={id} className={cn("rounded-lg border border-border bg-card shadow-xs", className)}>
       {children}
     </section>
   );

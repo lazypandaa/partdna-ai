@@ -1,30 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-import {
-  CheckCircle2,
-  CircleHelp,
-  ClipboardCheck,
-  Flame,
-  Loader2,
-  Save,
-  Waves,
-} from "lucide-react";
-import { useEffect } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Plus, X } from "lucide-react";
+import { useState } from "react";
 
-import {
-  FieldLabel,
-  Panel,
-  PartLabel,
-  SelectField,
-  StatusBadge,
-  formatDate,
-} from "@/components/partdna/bits";
+import { Panel, StatusBadge } from "@/components/partdna/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
-import { inferSupersedes } from "@/services/partdnaEngine";
 import { OUTCOME_LABELS, type Outcome } from "@/services/partdnaTypes";
-import { contextOfAsset, usePartDna } from "@/state/partdna-store";
+import { usePartDna } from "@/state/partdna-store";
 
 export const Route = createFileRoute("/feedback")({
   head: () => ({
@@ -33,52 +15,19 @@ export const Route = createFileRoute("/feedback")({
       {
         name: "description",
         content:
-          "Record what happened after installation and retain the verified outcome to Hindsight Memory.",
+          "Close the learning loop with post-installation performance and engineer-verified Hindsight retention.",
       },
-      { property: "og:title", content: "Outcome Feedback — PartDNA AI" },
-      {
-        property: "og:description",
-        content: "Close the loop: retain verified post-installation outcomes to Hindsight Memory.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: OutcomeFeedbackPage,
 });
 
-const NEW_CASE = "__new__";
-const DURATIONS = [14, 30, 60, 90, 180];
-
-const OUTCOME_CARDS: { value: Outcome; icon: typeof Flame; active: string }[] = [
-  {
-    value: "success",
-    icon: CheckCircle2,
-    active: "border-success bg-success/10 text-success-strong",
-  },
-  {
-    value: "failure_overheat",
-    icon: Flame,
-    active: "border-destructive bg-destructive/10 text-destructive-strong",
-  },
-  {
-    value: "failure_wear",
-    icon: Waves,
-    active: "border-destructive bg-destructive/10 text-destructive-strong",
-  },
-  {
-    value: "inconclusive",
-    icon: CircleHelp,
-    active: "border-warning bg-warning/15 text-warning-strong",
-  },
-];
-
 function OutcomeFeedbackPage() {
+  const navigate = useNavigate();
   const {
-    pending,
-    parts,
     assets,
-    facilities,
+    parts,
+    pending,
     memories,
     feedback,
     updateFeedback,
@@ -86,276 +35,290 @@ function OutcomeFeedbackPage() {
     startNewFeedbackCase,
     retain,
     retaining,
+    openCase,
   } = usePartDna();
 
-  // Today's date depends on the visitor's clock, so it is filled in after the page loads.
-  useEffect(() => {
-    if (!feedback.date) updateFeedback({ date: new Date().toISOString().slice(0, 10) });
-  }, [feedback.date, updateFeedback]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const part = parts.find((p) => p.key === feedback.partKey);
-  const asset = assets.find((a) => a.id === feedback.assetId);
-  const facility = facilities.find((f) => f.id === asset?.facilityId);
-  const isPending = pending.some((p) => p.caseId === feedback.caseId);
+  const verifiedCount = memories.filter((m) => m.verified).length;
+  const successCount = memories.filter((m) => m.outcome === "success").length;
+  const failCount = memories.filter(
+    (m) => m.outcome === "failure_overheat" || m.outcome === "failure_wear",
+  ).length;
+  const quarantinedCount = memories.filter((m) => !m.verified).length;
 
-  const caseOptions = [
-    ...pending.map((p) => ({ value: p.caseId, label: `${p.caseId} — pending follow-up` })),
-    ...(feedback.caseId && !isPending ? [{ value: feedback.caseId, label: feedback.caseId }] : []),
-    { value: NEW_CASE, label: "+ New case (no pending follow-up)" },
-  ];
+  const kpis = [
+    ["Pending follow-up", pending.length],
+    ["Successful outcomes", successCount],
+    ["Failed outcomes", failCount],
+    ["Verified & retained", verifiedCount],
+    ["Quarantined reports", quarantinedCount],
+    ["Total records", memories.length],
+  ] as const;
 
-  const supersedes = inferSupersedes(
-    {
-      caseId: feedback.caseId,
-      partKey: feedback.partKey,
-      outcome: feedback.outcome,
-      verified: feedback.verified,
-    },
-    { parts, memories },
-  );
-
-  const payload = {
-    operation: "retain",
-    memory_bank: "partdna-substitutions",
-    case_id: feedback.caseId,
-    facility: facility?.label ?? null,
-    asset: { id: feedback.assetId, name: asset?.name ?? null },
-    asset_context: {
-      duty_cycle: feedback.context.dutyCycle,
-      ambient_temp_c: feedback.context.ambientTempC,
-      vibration: feedback.context.vibration,
-      required_torque_nm: feedback.context.requiredTorqueNm,
-      voltage: feedback.context.voltage,
-      environment: feedback.context.environment,
-    },
-    part: { id: part?.id ?? null, revision: part?.revision ?? null },
-    outcome: feedback.outcome,
-    outcome_label: OUTCOME_LABELS[feedback.outcome],
-    observation_days: feedback.observationDays,
-    observed_on: feedback.date || null,
-    verification_status: feedback.verified ? "engineer_verified" : "unverified_field_report",
-    promote_to_established_fact: feedback.verified,
-    quarantined: !feedback.verified,
-    supersedes: supersedes ?? null,
-    field_notes: feedback.notes,
+  const handleOpenPending = (caseId: string) => {
+    loadPendingIntoFeedback(caseId);
+    setDrawerOpen(true);
   };
 
-  const canRetain = feedback.caseId !== "" && !!part && !!asset && feedback.date !== "";
+  const handleOpenNew = async () => {
+    await startNewFeedbackCase();
+    setDrawerOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await retain();
+    setDrawerOpen(false);
+  };
 
   return (
-    <div className="space-y-6">
-      <section aria-labelledby="pending-heading">
-        <div className="mb-3 flex items-center gap-2">
-          <h2 id="pending-heading" className="text-sm font-semibold text-foreground">
-            Pending Post-Installation Follow-ups
-          </h2>
-          <StatusBadge tone="warning">{pending.length}</StatusBadge>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Outcome Feedback</h2>
+          <p className="mt-1 text-sm text-[#52637a]">
+            Close the learning loop with observed replacement performance. Only engineer-verified
+            outcomes are retained in Hindsight.
+          </p>
         </div>
-        {pending.length === 0 ? (
-          <Panel className="p-5 text-sm text-muted-foreground">
-            No follow-ups are waiting. Approve a candidate on Case Intake & Analysis to open one.
+        <Button onClick={() => void handleOpenNew()} className="bg-[#2563eb] hover:bg-blue-700">
+          <Plus className="mr-1.5 size-4" /> Record Replacement Outcome
+        </Button>
+      </div>
+
+      {/* 6 KPI Summary Cards */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {kpis.map(([label, n]) => (
+          <Panel key={label} className="p-4">
+            <p className="font-mono text-2xl font-bold text-[#172033]">{n}</p>
+            <p className="mt-0.5 text-xs text-[#52637a]">{label}</p>
           </Panel>
+        ))}
+      </div>
+
+      {/* Pending Follow-ups */}
+      <Panel className="min-w-0 overflow-hidden">
+        <div className="border-b border-[#e0e7ef] p-4">
+          <h3 className="text-base font-bold">Pending Post-Installation Follow-Ups</h3>
+          <p className="mt-0.5 text-xs text-[#52637a]">
+            Approved substitutions awaiting field observation and verification.
+          </p>
+        </div>
+        {pending.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead className="border-b border-[#e0e7ef] bg-slate-50 text-xs text-[#52637a]">
+                <tr>
+                  <th className="px-4 py-2.5 text-left font-semibold">Case ID</th>
+                  <th className="px-4 py-2.5 text-left font-semibold">Component</th>
+                  <th className="px-4 py-2.5 text-left font-semibold">Asset</th>
+                  <th className="px-4 py-2.5 text-left font-semibold">Approved By</th>
+                  <th className="px-4 py-2.5 text-right font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e0e7ef]">
+                {pending.map((p) => (
+                  <tr key={p.caseId} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-mono font-semibold">{p.caseId}</td>
+                    <td className="px-4 py-3 font-mono">{p.partKey.replace("|", " ")}</td>
+                    <td className="px-4 py-3 font-mono text-xs">{p.assetId}</td>
+                    <td className="px-4 py-3 text-xs text-[#52637a]">
+                      {p.engineer} · {p.approvedOn}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Button size="sm" variant="outline" onClick={() => handleOpenPending(p.caseId)}>
+                        Log Outcome
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {pending.map((item) => {
-              const itemPart = parts.find((p) => p.key === item.partKey);
-              const itemAsset = assets.find((a) => a.id === item.assetId);
-              const selected = item.caseId === feedback.caseId;
-              return (
-                <button
-                  key={item.caseId}
-                  type="button"
-                  onClick={() => loadPendingIntoFeedback(item.caseId)}
-                  aria-pressed={selected}
-                  className={cn(
-                    "w-72 shrink-0 cursor-pointer rounded-lg border bg-card p-4 text-left shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-                    selected
-                      ? "border-primary ring-1 ring-primary"
-                      : "border-border hover:border-primary/50",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-sm font-semibold text-foreground">
-                      {item.caseId}
-                    </span>
-                    <StatusBadge tone="warning">Awaiting outcome</StatusBadge>
-                  </div>
-                  <div className="mt-2">{itemPart && <PartLabel part={itemPart} />}</div>
-                  <p className="mt-1 truncate text-sm text-muted-foreground">
-                    {itemAsset?.name} <span className="font-mono text-xs">({item.assetId})</span>
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Approved {formatDate(item.approvedOn)} by {item.engineer}
-                  </p>
-                </button>
-              );
-            })}
+          <div className="p-6 text-center text-sm text-[#52637a]">
+            All approved cases have recorded outcomes.
           </div>
         )}
-      </section>
+      </Panel>
 
-      <Panel className="mx-auto grid max-w-6xl lg:grid-cols-2">
-        <form
-          className="space-y-4 p-5 lg:border-r lg:border-border"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (canRetain && !retaining) void retain();
-          }}
-        >
-          <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-            <ClipboardCheck className="size-4 text-primary" />
-            Record Post-Installation Outcome
-          </h2>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <FieldLabel htmlFor="feedback-case">Case ID</FieldLabel>
-              <SelectField
-                id="feedback-case"
-                label="Case ID"
-                mono
-                value={feedback.caseId}
-                onChange={(value) => {
-                  if (value === NEW_CASE) void startNewFeedbackCase();
-                  else if (pending.some((p) => p.caseId === value)) loadPendingIntoFeedback(value);
-                }}
-                options={caseOptions}
-              />
-            </div>
-            <div>
-              <FieldLabel htmlFor="feedback-part">Part / Revision</FieldLabel>
-              <SelectField
-                id="feedback-part"
-                label="Part / Revision"
-                mono
-                value={feedback.partKey}
-                onChange={(value) => updateFeedback({ partKey: value })}
-                options={parts.map((p) => ({ value: p.key, label: `${p.id} ${p.revision}` }))}
-              />
-            </div>
-            <div>
-              <FieldLabel htmlFor="feedback-asset">Installed On</FieldLabel>
-              <SelectField
-                id="feedback-asset"
-                label="Installed On"
-                value={feedback.assetId}
-                onChange={(value) => {
-                  const next = assets.find((a) => a.id === value);
-                  if (next) updateFeedback({ assetId: value, context: contextOfAsset(next) });
-                }}
-                options={assets.map((a) => ({ value: a.id, label: `${a.name} (${a.id})` }))}
-              />
-            </div>
-            <div>
-              <FieldLabel htmlFor="feedback-duration">Observation Duration</FieldLabel>
-              <SelectField
-                id="feedback-duration"
-                label="Observation Duration"
-                value={String(feedback.observationDays)}
-                onChange={(value) => updateFeedback({ observationDays: Number(value) })}
-                options={DURATIONS.map((d) => ({ value: String(d), label: `${d} days` }))}
-              />
-            </div>
-          </div>
-
+      {/* Recorded Outcomes */}
+      <Panel className="min-w-0 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e0e7ef] p-4">
           <div>
-            <FieldLabel>Observed Outcome</FieldLabel>
-            <div role="radiogroup" aria-label="Observed Outcome" className="grid grid-cols-2 gap-2">
-              {OUTCOME_CARDS.map((card) => {
-                const checked = feedback.outcome === card.value;
-                return (
-                  <button
-                    key={card.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={checked}
-                    onClick={() => updateFeedback({ outcome: card.value })}
-                    className={cn(
-                      "flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-                      checked
-                        ? card.active
-                        : "border-input bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-                    )}
-                  >
-                    <card.icon className="size-4 shrink-0" />
-                    {OUTCOME_LABELS[card.value]}
-                  </button>
-                );
-              })}
-            </div>
+            <h3 className="text-base font-bold">Recorded Replacement Outcomes</h3>
+            <p className="mt-0.5 text-xs text-[#52637a]">
+              Verified records are retained in Hindsight; unverified reports are quarantined.
+            </p>
           </div>
-
-          <div>
-            <FieldLabel htmlFor="feedback-verification">Verification Status</FieldLabel>
-            <SelectField
-              id="feedback-verification"
-              label="Verification Status"
-              value={feedback.verified ? "verified" : "unverified"}
-              onChange={(value) => updateFeedback({ verified: value === "verified" })}
-              options={[
-                { value: "verified", label: "Engineer Verified (Promotes to Hindsight)" },
-                {
-                  value: "unverified",
-                  label: "Unverified Field Report (Quarantined — Does not become established fact)",
-                },
-              ]}
-            />
-            {!feedback.verified && (
-              <p className="mt-1.5 text-xs text-warning-strong">
-                This report will be stored but quarantined. It will not change recommendations.
-              </p>
-            )}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
-            <div>
-              <FieldLabel htmlFor="feedback-date">Date</FieldLabel>
-              <Input
-                id="feedback-date"
-                type="date"
-                value={feedback.date}
-                onChange={(event) => updateFeedback({ date: event.target.value })}
-                className="h-9 bg-card font-mono text-[13px]"
-              />
-            </div>
-            <div>
-              <FieldLabel htmlFor="feedback-notes">Field Notes</FieldLabel>
-              <Textarea
-                id="feedback-notes"
-                rows={4}
-                maxLength={1000}
-                value={feedback.notes}
-                onChange={(event) => updateFeedback({ notes: event.target.value })}
-                placeholder="Work-order number, what was observed, measurements taken"
-                className="bg-card"
-              />
-            </div>
-          </div>
-
-          <Button type="submit" size="lg" className="w-full" disabled={!canRetain || retaining}>
-            {retaining ? <Loader2 className="animate-spin" /> : <Save />}
-            {retaining ? "Retaining…" : "Retain to Hindsight Memory"}
+          <Button variant="ghost" size="sm" onClick={() => void navigate({ to: "/timeline" })}>
+            Open Memory Intelligence →
           </Button>
-        </form>
-
-        <div className="flex min-w-0 flex-col border-t border-border p-5 lg:border-t-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-foreground">Hindsight Retain Preview</h2>
-            <StatusBadge tone={feedback.verified ? "memory" : "warning"}>
-              {feedback.verified ? "Will become established fact" : "Will be quarantined"}
-            </StatusBadge>
-          </div>
-          <p className="mb-3 text-sm text-muted-foreground">
-            The exact memory that will be stored when you press Retain.
-          </p>
-          <pre
-            data-testid="retain-preview"
-            className="min-h-64 flex-1 overflow-auto rounded-md bg-sidebar p-4 font-mono text-xs leading-relaxed text-sidebar-foreground"
-          >
-            {JSON.stringify(payload, null, 2)}
-          </pre>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead className="border-b border-[#e0e7ef] bg-slate-50 text-xs text-[#52637a]">
+              <tr>
+                <th className="px-4 py-2.5 text-left font-semibold">Case ID</th>
+                <th className="px-4 py-2.5 text-left font-semibold">Component</th>
+                <th className="px-4 py-2.5 text-left font-semibold">Observed Outcome</th>
+                <th className="px-4 py-2.5 text-left font-semibold">Verification</th>
+                <th className="px-4 py-2.5 text-left font-semibold">Retention</th>
+                <th className="px-4 py-2.5 text-right font-semibold">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#e0e7ef]">
+              {memories.slice(0, 12).map((m) => (
+                <tr key={m.caseId} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-mono font-semibold">{m.caseId}</td>
+                  <td className="px-4 py-3 font-mono text-xs">{m.partKey.replace("|", " ")}</td>
+                  <td className="px-4 py-3">
+                    <StatusBadge
+                      tone={
+                        m.outcome === "success"
+                          ? "success"
+                          : m.outcome === "inconclusive"
+                            ? "neutral"
+                            : "danger"
+                      }
+                    >
+                      {OUTCOME_LABELS[m.outcome]}
+                    </StatusBadge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge tone={m.verified ? "info" : "warning"}>
+                      {m.verified ? "Engineer Verified" : "Quarantined"}
+                    </StatusBadge>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#52637a]">
+                    {m.verified ? "Retained in Hindsight" : "Excluded from recall"}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Button size="sm" variant="ghost" onClick={() => openCase(m.caseId)}>
+                      View result
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Panel>
+
+      {/* Record Replacement Outcome Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/45">
+          <div className="flex h-dvh w-full max-w-[560px] flex-col border-l border-[#e0e7ef] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#e0e7ef] px-5 py-3">
+              <h3 className="text-base font-bold">Record Replacement Outcome</h3>
+              <button
+                type="button"
+                aria-label="Close panel"
+                onClick={() => !retaining && setDrawerOpen(false)}
+                className="rounded-md p-1.5 text-[#52637a] hover:bg-slate-100"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="flex-1 space-y-4 overflow-y-auto p-5 text-sm">
+              <label className="grid gap-1 text-xs font-semibold">
+                Case ID
+                <Input
+                  required
+                  value={feedback.caseId}
+                  onChange={(e) => updateFeedback({ caseId: e.target.value })}
+                  className="font-mono"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="grid gap-1 text-xs font-semibold">
+                  Asset
+                  <select
+                    value={feedback.assetId}
+                    onChange={(e) => updateFeedback({ assetId: e.target.value })}
+                    className="h-10 rounded-lg border border-[#e0e7ef] bg-white px-2.5 text-sm"
+                  >
+                    {assets.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.id})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs font-semibold">
+                  Replacement Part
+                  <select
+                    value={feedback.partKey}
+                    onChange={(e) => updateFeedback({ partKey: e.target.value })}
+                    className="h-10 rounded-lg border border-[#e0e7ef] bg-white px-2.5 font-mono text-sm"
+                  >
+                    {parts.map((p) => (
+                      <option key={p.key} value={p.key}>
+                        {p.id} {p.revision}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="grid gap-1 text-xs font-semibold">
+                  Observation Duration (days)
+                  <Input
+                    required
+                    type="number"
+                    min={0}
+                    value={feedback.observationDays}
+                    onChange={(e) =>
+                      updateFeedback({ observationDays: Number(e.target.value) || 0 })
+                    }
+                    className="font-mono"
+                  />
+                </label>
+                <label className="grid gap-1 text-xs font-semibold">
+                  Observed Outcome
+                  <select
+                    value={feedback.outcome}
+                    onChange={(e) => updateFeedback({ outcome: e.target.value as Outcome })}
+                    className="h-10 rounded-lg border border-[#e0e7ef] bg-white px-2.5 text-sm"
+                  >
+                    {(Object.keys(OUTCOME_LABELS) as Outcome[]).map((k) => (
+                      <option key={k} value={k}>
+                        {OUTCOME_LABELS[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="grid gap-1 text-xs font-semibold">
+                Verification Status
+                <select
+                  value={feedback.verified ? "verified" : "unverified"}
+                  onChange={(e) => updateFeedback({ verified: e.target.value === "verified" })}
+                  className="h-10 rounded-lg border border-[#e0e7ef] bg-white px-2.5 text-sm"
+                >
+                  <option value="verified">Engineer Verified (Retain in Hindsight)</option>
+                  <option value="unverified">Unverified Field Report (Quarantine in Postgres)</option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-xs font-semibold">
+                Field Notes &amp; Root Cause
+                <textarea
+                  required
+                  rows={4}
+                  value={feedback.notes}
+                  onChange={(e) => updateFeedback({ notes: e.target.value })}
+                  placeholder="Describe thermal stability, vibration readings, or failure mode…"
+                  className="rounded-lg border border-[#e0e7ef] p-2.5 text-sm"
+                />
+              </label>
+              <Button type="submit" disabled={retaining} className="w-full bg-[#2563eb] hover:bg-blue-700">
+                {retaining ? "Retaining…" : "Save & Retain Outcome"}
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
