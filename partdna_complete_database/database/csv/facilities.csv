@@ -1,0 +1,3 @@
+facility_id,name,city,state,country,plant_profile,typical_ambient_min_c,typical_ambient_max_c,typical_duty_class,dust_moisture_zone,baseline_vibration_mm_s,shift_pattern,downtime_cost_inr_per_hr
+FAC-ALPHA,Deccan Precision Packaging — Unit 1,Pune,Maharashtra,India,Climate-controlled discrete packaging and carton sorting facility,22,31,LIGHT_TO_MEDIUM,CLEAN_INDOOR_IP54,1.6,"2x8h (16h/day, 6 days/week)",8500
+FAC-BETA,Godavari Heavy Bulk & Foundry — Unit 2,Hyderabad,Telangana,India,"Semi-open heavy bulk transfer, casting shakeout, and palletizer plant",36,48,HIGH_TO_SEVERE,DUSTY_WASH_IP65,4.2,"3x8h (24h/day, continuous)",12000

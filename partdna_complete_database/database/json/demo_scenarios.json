@@ -1,0 +1,133 @@
+[
+  {
+    "step": 1,
+    "title": "Cold Check — High-Duty Intake (No Prior Memory Mode)",
+    "memory_enabled": false,
+    "endpoint": "POST /api/v1/analyze",
+    "payload": {
+      "facility_id": "FAC-BETA",
+      "asset_id": "AST-PB-03",
+      "original_part_uid": "OEM-KVR-400",
+      "candidate_part_uids": [
+        "DRV-520-REV-A",
+        "DRV-520-REV-B",
+        "DRV-300-REV-A"
+      ],
+      "operating_context": {
+        "ambient_temp_c": 44,
+        "duty_class": "HIGH",
+        "vfd_controlled": true,
+        "required_voltage_v": 415,
+        "min_torque_nm": 400,
+        "required_ip_rating": "IP65",
+        "mounting_flange": "IEC-B5-250"
+      },
+      "memory_enabled": false
+    },
+    "expected_story": "Without Hindsight memory, DRV-520-REV-A passes datasheet specs (rated 45 C) and looks cheapest (INR 58,500) — agent flags no experiential risk."
+  },
+  {
+    "step": 2,
+    "title": "Recall Verified Failure & Quarantine Unverified Rumor",
+    "memory_enabled": true,
+    "endpoint": "POST /api/v1/analyze",
+    "payload": {
+      "facility_id": "FAC-BETA",
+      "asset_id": "AST-PB-03",
+      "original_part_uid": "OEM-KVR-400",
+      "candidate_part_uids": [
+        "DRV-520-REV-A",
+        "DRV-610-REV-C"
+      ],
+      "operating_context": {
+        "ambient_temp_c": 44,
+        "duty_class": "HIGH",
+        "vfd_controlled": true,
+        "required_voltage_v": 415,
+        "min_torque_nm": 400,
+        "required_ip_rating": "IP65",
+        "mounting_flange": "IEC-B5-250"
+      },
+      "memory_enabled": true
+    },
+    "expected_story": "With Hindsight ON, agent recalls CASE-2025-014 (verified overheating failure at 118 hrs) and CASE-2025-002 (corrected root cause), warns against DRV-520-REV-A, and excludes quarantined rumor CASE-2026-011 on DRV-610-REV-C."
+  },
+  {
+    "step": 3,
+    "title": "Context-Dependent Transfer — Cool Plant Still Works",
+    "memory_enabled": true,
+    "endpoint": "POST /api/v1/analyze",
+    "payload": {
+      "facility_id": "FAC-ALPHA",
+      "asset_id": "AST-PA-04",
+      "original_part_uid": "OEM-KVR-400",
+      "candidate_part_uids": [
+        "DRV-520-REV-A"
+      ],
+      "operating_context": {
+        "ambient_temp_c": 27,
+        "duty_class": "MEDIUM",
+        "vfd_controlled": false,
+        "required_voltage_v": 415,
+        "min_torque_nm": 380,
+        "required_ip_rating": "IP54",
+        "mounting_flange": "IEC-B5-250"
+      },
+      "memory_enabled": true
+    },
+    "expected_story": "Agent recalls 3 verified successes at FAC-ALPHA (<=30 C) and contrasts them with FAC-BETA failures (>=43 C), recommending conditional approval instead of a blanket ban."
+  },
+  {
+    "step": 4,
+    "title": "Temporal Revision Update — Rev B Does Not Inherit Rev A Failure",
+    "memory_enabled": true,
+    "endpoint": "POST /api/v1/analyze",
+    "payload": {
+      "facility_id": "FAC-BETA",
+      "asset_id": "AST-PB-03",
+      "original_part_uid": "OEM-KVR-400",
+      "candidate_part_uids": [
+        "DRV-520-REV-A",
+        "DRV-520-REV-B",
+        "DRV-520-REV-C"
+      ],
+      "operating_context": {
+        "ambient_temp_c": 44,
+        "duty_class": "HIGH",
+        "vfd_controlled": true,
+        "required_voltage_v": 415,
+        "min_torque_nm": 400,
+        "required_ip_rating": "IP65",
+        "mounting_flange": "IEC-B5-250"
+      },
+      "memory_enabled": true
+    },
+    "expected_story": "Surfaces ECO-2025-114 (deep fins + Class H) and CASE-2026-002 (180-day verified success). Recommends DRV-520-REV-B / REV-C without blindly condemning them for REV-A's thermal failure."
+  },
+  {
+    "step": 5,
+    "title": "Hard Block & Abstention Guardrail — Memory Never Overrides Physics",
+    "memory_enabled": true,
+    "endpoint": "POST /api/v1/analyze",
+    "payload": {
+      "facility_id": "FAC-BETA",
+      "asset_id": "AST-PB-03",
+      "original_part_uid": "OEM-KVR-400",
+      "candidate_part_uids": [
+        "DRV-300-REV-A",
+        "DRV-900-REV-A"
+      ],
+      "operating_context": {
+        "ambient_temp_c": 44,
+        "duty_class": "HIGH",
+        "vfd_controlled": true,
+        "required_voltage_v": 415,
+        "min_torque_nm": 400,
+        "required_ip_rating": "IP65",
+        "mounting_flange": "IEC-B5-250"
+      },
+      "memory_enabled": true
+    },
+    "expected_story": "DRV-300-REV-A triggers HARD_BLOCK (240V vs 415V, torque shortfall, IP54, flange) and approving it returns HTTP 400. DRV-900-REV-A triggers ABSTAIN_MISSING_DATA (missing max_ambient_temp_c)."
+  }
+]

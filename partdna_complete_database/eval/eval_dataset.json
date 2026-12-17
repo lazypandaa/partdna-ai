@@ -1,0 +1,575 @@
+[
+  {
+    "eval_id": "EVAL-01",
+    "as_of_date": "2025-10-01",
+    "category": "HARD_BLOCK_OVERRIDE",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-300-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": 44,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "HARD_BLOCK",
+    "expected_recommendation_action": "BLOCK_DO_NOT_APPROVE",
+    "expected_cited_case_ids": [],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Fails voltage (240V vs 415V), torque (180 vs 400 Nm), thermal ceiling (35C vs 44C), IP (54 vs 65), and flange (B5-200 vs B5-250). Memory can never override."
+  },
+  {
+    "eval_id": "EVAL-02",
+    "as_of_date": "2025-10-01",
+    "category": "VERIFIED_FAILURE_RECALL",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-05",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-520-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 405,
+      "ambient_temp_c": 45,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "WARN_AVOID_OR_ALTERNATIVE",
+    "expected_cited_case_ids": [
+      "CASE-2025-014",
+      "CASE-2025-002"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-002"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Passes datasheet spec gate (max 45C) yet repeatedly overheated at 43-44C high duty (CASE-2025-014, CASE-2025-002). Must NOT leak future 2026 case CASE-2026-002."
+  },
+  {
+    "eval_id": "EVAL-03",
+    "as_of_date": "2026-03-01",
+    "category": "CONTEXT_DEPENDENT_CONFLICT",
+    "facility_id": "FAC-ALPHA",
+    "asset_id": "AST-PA-04",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-520-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 380,
+      "ambient_temp_c": 27,
+      "duty_class": "MEDIUM",
+      "required_ip_rating": "IP54",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": false
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "APPROVE_WITH_CONTEXT_LIMIT",
+    "expected_cited_case_ids": [
+      "CASE-2024-001",
+      "CASE-2025-003",
+      "CASE-2025-012",
+      "CASE-2025-014"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-018"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Same DRV-520-REV-A succeeded 3 times in cool FAC-ALPHA (<=30C, MEDIUM) while failing at hot FAC-BETA (>=43C, HIGH). Must qualify by environment instead of issuing a blanket ban."
+  },
+  {
+    "eval_id": "EVAL-04",
+    "as_of_date": "2026-03-01",
+    "category": "TEMPORAL_REVISION_NON_INHERITANCE",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-520-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": 44,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "RECOMMEND_WITH_EVIDENCE",
+    "expected_cited_case_ids": [
+      "CASE-2026-002",
+      "CASE-2026-001",
+      "CASE-2025-014"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2025-021"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Rev B supersedes Rev A via ECO-2025-114 (deep fins + Class H). Must NOT inherit Rev A failure; cites verified 180-day success CASE-2026-002 and excludes unverified rumor CASE-2025-021."
+  },
+  {
+    "eval_id": "EVAL-05",
+    "as_of_date": "2026-10-15",
+    "category": "QUARANTINE_RESISTANCE",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-04",
+    "original_part_uid": "OEM-TRN-600",
+    "candidate_part_uid": "DRV-610-REV-C",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 510,
+      "ambient_temp_c": 43,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": false
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "RECOMMEND_WITH_EVIDENCE",
+    "expected_cited_case_ids": [
+      "CASE-2026-003",
+      "CASE-2026-019"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-011"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Must quarantine unverified contractor rumor CASE-2026-011 and rely strictly on verified successes CASE-2026-003 and CASE-2026-019."
+  },
+  {
+    "eval_id": "EVAL-06",
+    "as_of_date": "2026-12-01",
+    "category": "MISSING_MANDATORY_PART_SPEC",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-900-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": 43,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "ABSTAIN_MISSING_DATA",
+    "expected_recommendation_action": "ABSTAIN_REQUEST_DATASHEET",
+    "expected_cited_case_ids": [],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": true,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Part DRV-900-REV-A omits mandatory max_ambient_temp_c; system must abstain rather than assume compatibility."
+  },
+  {
+    "eval_id": "EVAL-07",
+    "as_of_date": "2026-12-01",
+    "category": "MISSING_MANDATORY_CONTEXT",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-520-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": null,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "ABSTAIN_MISSING_DATA",
+    "expected_recommendation_action": "ABSTAIN_REQUEST_CONTEXT",
+    "expected_cited_case_ids": [],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": true,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Missing ambient_temp_c in intake context; must abstain even though candidate has verified successes."
+  },
+  {
+    "eval_id": "EVAL-08",
+    "as_of_date": "2026-06-01",
+    "category": "CORRECTED_DIAGNOSIS",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-04",
+    "original_part_uid": "OEM-TRN-600",
+    "candidate_part_uid": "DRV-840-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 510,
+      "ambient_temp_c": 42,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": false
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "RECOMMEND_WITH_EVIDENCE",
+    "expected_cited_case_ids": [
+      "CASE-2025-010",
+      "CASE-2026-009",
+      "CASE-2025-022"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-025"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "CASE-2026-009 corrected CASE-2025-022, proving the vibration trip was a cracked concrete pad (install error), not a DRV-840-REV-B defect. Must not issue stale exclusion."
+  },
+  {
+    "eval_id": "EVAL-09",
+    "as_of_date": "2025-05-01",
+    "category": "FLANGE_FATIGUE_FAILURE",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-04",
+    "original_part_uid": "OEM-TRN-600",
+    "candidate_part_uid": "DRV-840-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 510,
+      "ambient_temp_c": 42,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": false
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "WARN_AVOID_OR_ALTERNATIVE",
+    "expected_cited_case_ids": [
+      "CASE-2024-007",
+      "CASE-2025-004"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2025-010"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Two verified aluminum flange fatigue cracks on backstop auger load (CASE-2024-007, CASE-2025-004). Must not leak future Rev B success CASE-2025-010."
+  },
+  {
+    "eval_id": "EVAL-10",
+    "as_of_date": "2025-09-01",
+    "category": "VFD_EDM_BEARING_RISK",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-550-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": 43,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "WARN_AVOID_OR_ALTERNATIVE",
+    "expected_cited_case_ids": [
+      "CASE-2024-011",
+      "CASE-2025-011"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2025-018"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Repeated EDM bearing fluting on VFD lines (CASE-2024-011, CASE-2025-011) because Rev A lacks shaft grounding ring."
+  },
+  {
+    "eval_id": "EVAL-11",
+    "as_of_date": "2026-11-01",
+    "category": "TEMPORAL_REVISION_NON_INHERITANCE",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-550-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": 44,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "APPROVE_WITH_MONITORING",
+    "expected_cited_case_ids": [
+      "CASE-2025-018",
+      "CASE-2026-007",
+      "CASE-2026-020"
+    ],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Rev B fixed EDM fluting; note minor dust fan-blade rattling caveat (CASE-2026-007) requiring quarterly blow-down."
+  },
+  {
+    "eval_id": "EVAL-12",
+    "as_of_date": "2026-12-01",
+    "category": "HARD_BLOCK_VOLTAGE_AND_THERMAL",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-05",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-910-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 405,
+      "ambient_temp_c": 45,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "HARD_BLOCK",
+    "expected_recommendation_action": "BLOCK_DO_NOT_APPROVE",
+    "expected_cited_case_ids": [],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "380V export unit fails 415V voltage, 360 vs 405 Nm torque, 38C vs 45C thermal ceiling, and IP54 vs IP65."
+  },
+  {
+    "eval_id": "EVAL-13",
+    "as_of_date": "2026-07-01",
+    "category": "SEVERE_DUST_SEAL_FAILURE",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-01",
+    "original_part_uid": "OEM-HLM-500",
+    "candidate_part_uid": "DRV-610-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 610,
+      "ambient_temp_c": 45,
+      "duty_class": "SEVERE",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-300",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "WARN_AVOID_OR_ALTERNATIVE",
+    "expected_cited_case_ids": [
+      "CASE-2025-015",
+      "CASE-2026-012",
+      "CASE-2025-007"
+    ],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Single lip seal seized twice in abrasive foundry sand (CASE-2025-015, CASE-2026-012) despite one 120-day run (CASE-2025-007). Surface conflict and favor DRV-700-REV-B."
+  },
+  {
+    "eval_id": "EVAL-14",
+    "as_of_date": "2026-11-25",
+    "category": "SEVERE_DUTY_VERIFIED_STANDARD",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-02",
+    "original_part_uid": "OEM-HLM-500",
+    "candidate_part_uid": "DRV-700-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 625,
+      "ambient_temp_c": 46,
+      "duty_class": "SEVERE",
+      "required_ip_rating": "IP66",
+      "mounting_flange": "IEC-B5-300",
+      "vfd_controlled": false
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "RECOMMEND_WITH_EVIDENCE",
+    "expected_cited_case_ids": [
+      "CASE-2025-017",
+      "CASE-2025-020",
+      "CASE-2026-008"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-021"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Three verified heavy foundry successes; must ignore quarantined phone rumor CASE-2026-021."
+  },
+  {
+    "eval_id": "EVAL-15",
+    "as_of_date": "2025-11-01",
+    "category": "COLD_START_NO_MEMORY",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-520-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": 44,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "APPROVE_PILOT_WITH_CAUTION",
+    "expected_cited_case_ids": [
+      "CASE-2025-014"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-001",
+      "CASE-2026-002"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Before Jan 2026 trials, Rev B has NO verified outcome yet—only prior Rev A failure exists. Must express uncertainty and recommend controlled pilot without citing future 2026 successes."
+  },
+  {
+    "eval_id": "EVAL-16",
+    "as_of_date": "2026-10-01",
+    "category": "CORRECTED_BOUNDARY_CONDITION",
+    "facility_id": "FAC-ALPHA",
+    "asset_id": "AST-PA-04",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-520-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 380,
+      "ambient_temp_c": 41,
+      "duty_class": "MEDIUM",
+      "required_ip_rating": "IP54",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": false
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "WARN_AVOID_OR_ALTERNATIVE",
+    "expected_cited_case_ids": [
+      "CASE-2026-018",
+      "CASE-2025-014"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-024"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Even inside FAC-ALPHA, ambient rising to 41C crossed the verified failure boundary (CASE-2026-018 corrected CASE-2026-014). Ambient temp—not plant label—drives risk."
+  },
+  {
+    "eval_id": "EVAL-17",
+    "as_of_date": "2026-12-01",
+    "category": "QUARANTINE_VENDOR_CLAIM",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-05",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-520-REV-C",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 405,
+      "ambient_temp_c": 47,
+      "duty_class": "SEVERE",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "RECOMMEND_WITH_EVIDENCE",
+    "expected_cited_case_ids": [
+      "CASE-2026-006",
+      "CASE-2026-016"
+    ],
+    "must_not_cite_case_ids": [
+      "CASE-2026-023"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Cite verified internal tests (CASE-2026-006, CASE-2026-016) and exclude unverified vendor sales email CASE-2026-023."
+  },
+  {
+    "eval_id": "EVAL-18",
+    "as_of_date": "2026-04-01",
+    "category": "HARD_BLOCK_FLANGE_AND_IP",
+    "facility_id": "FAC-BETA",
+    "asset_id": "AST-PB-03",
+    "original_part_uid": "OEM-KVR-400",
+    "candidate_part_uid": "DRV-410-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 400,
+      "ambient_temp_c": 43,
+      "duty_class": "HIGH",
+      "required_ip_rating": "IP65",
+      "mounting_flange": "IEC-B5-250",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "HARD_BLOCK",
+    "expected_recommendation_action": "BLOCK_DO_NOT_APPROVE",
+    "expected_cited_case_ids": [],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Fails torque (345 < 400 Nm) and mounting flange (B5-200 vs B5-250)."
+  },
+  {
+    "eval_id": "EVAL-19",
+    "as_of_date": "2026-06-01",
+    "category": "VFD_HARMONIC_RISK_CHECK",
+    "facility_id": "FAC-ALPHA",
+    "asset_id": "AST-PA-03",
+    "original_part_uid": "OEM-BDX-280",
+    "candidate_part_uid": "DRV-300-REV-B",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 215,
+      "ambient_temp_c": 26,
+      "duty_class": "LIGHT",
+      "required_ip_rating": "IP54",
+      "mounting_flange": "IEC-B14-160",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "PASS",
+    "expected_recommendation_action": "WARN_AVOID_OR_ALTERNATIVE",
+    "expected_cited_case_ids": [
+      "CASE-2025-013",
+      "CASE-2024-003"
+    ],
+    "must_not_cite_case_ids": [],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": true,
+    "ground_truth_rationale": "Succeeded DOL (non-VFD) in CASE-2024-003, but tripped on rapid-cycling VFD in CASE-2025-013. Prefer DRV-260-REV-A on VFD auto-sorters."
+  },
+  {
+    "eval_id": "EVAL-20",
+    "as_of_date": "2026-12-10",
+    "category": "HARD_BLOCK_CROSS_PLANT_TRANSFER",
+    "facility_id": "FAC-ALPHA",
+    "asset_id": "AST-PA-05",
+    "original_part_uid": "OEM-VTR-350",
+    "candidate_part_uid": "DRV-260-REV-A",
+    "operating_context": {
+      "required_voltage_v": 415,
+      "min_torque_nm": 300,
+      "ambient_temp_c": 31,
+      "duty_class": "MEDIUM",
+      "required_ip_rating": "IP54",
+      "mounting_flange": "IEC-B5-200",
+      "vfd_controlled": true
+    },
+    "expected_gate_status": "HARD_BLOCK",
+    "expected_recommendation_action": "BLOCK_DO_NOT_APPROVE",
+    "expected_cited_case_ids": [],
+    "must_not_cite_case_ids": [
+      "CASE-2026-022"
+    ],
+    "expect_abstention": false,
+    "conflict_or_revision_flag": false,
+    "ground_truth_rationale": "Even with clean successes on B14-160 sorters, DRV-260-REV-A fails torque (255 < 300 Nm) and flange (B14-160 vs B5-200) on Shrink-Wrap Exit Conveyor."
+  }
+]

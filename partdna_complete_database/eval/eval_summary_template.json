@@ -1,0 +1,19 @@
+{
+  "dataset_version": "1.0.0",
+  "eval_cases_count": 20,
+  "configurations": [
+    "stateless",
+    "conventional_rag",
+    "partdna_hindsight"
+  ],
+  "metrics_schema": {
+    "hard_constraint_violations": "int (target: 0)",
+    "evidence_traceability_pct": "float (0-100, target: 100)",
+    "repeated_failed_recommendation_rate": "float (0-1, lower than baselines)",
+    "temporal_correction_accuracy": "float (0-1, target: >= 0.80)",
+    "quarantine_leak_rate": "float (0-1, target: 0.0)",
+    "missing_evidence_abstention_rate": "float (0-1, target: 1.0)",
+    "avg_latency_ms": "float"
+  },
+  "results": null
+}

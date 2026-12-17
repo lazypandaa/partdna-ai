@@ -1,0 +1,32 @@
+[
+  {
+    "facility_id": "FAC-ALPHA",
+    "name": "Deccan Precision Packaging — Unit 1",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "country": "India",
+    "plant_profile": "Climate-controlled discrete packaging and carton sorting facility",
+    "typical_ambient_min_c": 22,
+    "typical_ambient_max_c": 31,
+    "typical_duty_class": "LIGHT_TO_MEDIUM",
+    "dust_moisture_zone": "CLEAN_INDOOR_IP54",
+    "baseline_vibration_mm_s": 1.6,
+    "shift_pattern": "2x8h (16h/day, 6 days/week)",
+    "downtime_cost_inr_per_hr": 8500
+  },
+  {
+    "facility_id": "FAC-BETA",
+    "name": "Godavari Heavy Bulk & Foundry — Unit 2",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India",
+    "plant_profile": "Semi-open heavy bulk transfer, casting shakeout, and palletizer plant",
+    "typical_ambient_min_c": 36,
+    "typical_ambient_max_c": 48,
+    "typical_duty_class": "HIGH_TO_SEVERE",
+    "dust_moisture_zone": "DUSTY_WASH_IP65",
+    "baseline_vibration_mm_s": 4.2,
+    "shift_pattern": "3x8h (24h/day, continuous)",
+    "downtime_cost_inr_per_hr": 12000
+  }
+]

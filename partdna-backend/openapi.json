@@ -1,0 +1,1637 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PartDNA AI Backend",
+    "description": "PartDNA AI \u2014 Persistent Experiential Memory for Industrial Spare-Part Substitution (FastAPI + Azure PostgreSQL + Hindsight + Groq)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Health Check",
+        "description": "Checks FastAPI, Azure PostgreSQL connection, Hindsight connectivity, and Groq config.",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registry": {
+      "get": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Get Registry",
+        "description": "Returns all facilities, assets (10 items), and candidate parts for Screen 5 and dropdowns.",
+        "operationId": "get_registry_api_v1_registry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analyze": {
+      "post": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Analyze Substitution",
+        "description": "Powers Screen 1 (Case Intake & Analysis) with Deterministic Gate + Hindsight + Groq.",
+        "operationId": "analyze_substitution_api_v1_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cases/decision": {
+      "post": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Record Case Decision",
+        "description": "Records Engineer Review (APPROVED_FOR_REVIEW, REJECTED, MORE_INFO).\n\nGuardrail: Rejects with HTTP 400 if an engineer attempts to approve a HARD_BLOCK candidate.",
+        "operationId": "record_case_decision_api_v1_cases_decision_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseDecisionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDecisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/outcomes/pending": {
+      "get": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Get Pending Outcomes",
+        "description": "Returns approved cases awaiting post-installation outcome feedback (Screen 2).",
+        "operationId": "get_pending_outcomes_api_v1_outcomes_pending_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PendingOutcomeCase"
+                  },
+                  "type": "array",
+                  "title": "Response Get Pending Outcomes Api V1 Outcomes Pending Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/outcomes": {
+      "post": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Record Installation Outcome",
+        "description": "Powers Screen 2 (Outcome Feedback).\nSaves outcome to Azure PostgreSQL and calls hindsight_service.retain_outcome()\nif verification_status == ENGINEER_VERIFIED.",
+        "operationId": "record_installation_outcome_api_v1_outcomes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutcomeCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/memories/timeline": {
+      "get": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Get Memories Timeline",
+        "description": "Powers Screen 3 (Memory Timeline & Provenance Explorer) with filter support.",
+        "operationId": "get_memories_timeline_api_v1_memories_timeline_get",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility Id"
+            }
+          },
+          {
+            "name": "part_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Part Id"
+            }
+          },
+          {
+            "name": "outcome_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Outcome Status"
+            }
+          },
+          {
+            "name": "verification_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification Status"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compare": {
+      "post": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Compare Memory Modes",
+        "description": "Powers Screen 4 (Memory On vs. Off Comparison).\nRuns the same scenario twice (memory_enabled=False and memory_enabled=True).",
+        "operationId": "compare_memory_modes_api_v1_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/reset": {
+      "post": {
+        "tags": [
+          "PartDNA AI"
+        ],
+        "summary": "Reset Demo State",
+        "description": "Resets PostgreSQL and Hindsight demo bank to the clean baseline state.",
+        "operationId": "reset_demo_state_api_v1_demo_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoResetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzeRequest": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "obsolete_part_id": {
+            "type": "string",
+            "title": "Obsolete Part Id"
+          },
+          "operating_context": {
+            "$ref": "#/components/schemas/OperatingContext"
+          },
+          "memory_enabled": {
+            "type": "boolean",
+            "title": "Memory Enabled",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "asset_id",
+          "obsolete_part_id",
+          "operating_context"
+        ],
+        "title": "AnalyzeRequest"
+      },
+      "AnalyzeResponse": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "obsolete_part_id": {
+            "type": "string",
+            "title": "Obsolete Part Id"
+          },
+          "memory_enabled": {
+            "type": "boolean",
+            "title": "Memory Enabled"
+          },
+          "memory_source": {
+            "type": "string",
+            "enum": [
+              "hindsight_cloud",
+              "local_fallback",
+              "disabled"
+            ],
+            "title": "Memory Source",
+            "default": "local_fallback"
+          },
+          "overall_status": {
+            "type": "string",
+            "enum": [
+              "EVIDENCE_BACKED",
+              "CONFLICTING_EVIDENCE",
+              "HIGH_UNCERTAINTY"
+            ],
+            "title": "Overall Status"
+          },
+          "reflection_summary": {
+            "type": "string",
+            "title": "Reflection Summary"
+          },
+          "advisory_disclaimer": {
+            "type": "string",
+            "title": "Advisory Disclaimer"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateAnalysisResult"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "asset_id",
+          "obsolete_part_id",
+          "memory_enabled",
+          "overall_status",
+          "reflection_summary",
+          "advisory_disclaimer",
+          "candidates"
+        ],
+        "title": "AnalyzeResponse"
+      },
+      "AssetSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "obsolete_part_id": {
+            "type": "string",
+            "title": "Obsolete Part Id"
+          },
+          "duty_cycle": {
+            "type": "string",
+            "title": "Duty Cycle"
+          },
+          "typical_temp_c": {
+            "type": "number",
+            "title": "Typical Temp C"
+          },
+          "vibration_level": {
+            "type": "string",
+            "title": "Vibration Level"
+          },
+          "required_torque_nm": {
+            "type": "number",
+            "title": "Required Torque Nm"
+          },
+          "required_voltage": {
+            "type": "integer",
+            "title": "Required Voltage"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "facility_id",
+          "obsolete_part_id",
+          "duty_cycle",
+          "typical_temp_c",
+          "vibration_level",
+          "required_torque_nm",
+          "required_voltage",
+          "environment"
+        ],
+        "title": "AssetSchema"
+      },
+      "CandidateAnalysisResult": {
+        "properties": {
+          "part_uid": {
+            "type": "string",
+            "title": "Part Uid"
+          },
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "manufacturer": {
+            "type": "string",
+            "title": "Manufacturer"
+          },
+          "gate_status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "HARD_BLOCK",
+              "ABSTAIN_MISSING_DATA"
+            ],
+            "title": "Gate Status"
+          },
+          "hard_block_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hard Block Reason"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "recalled_memories": {
+            "items": {
+              "$ref": "#/components/schemas/RecalledMemoryItem"
+            },
+            "type": "array",
+            "title": "Recalled Memories"
+          },
+          "temporal_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temporal Note"
+          },
+          "memory_summary": {
+            "type": "string",
+            "title": "Memory Summary"
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MODERATE",
+              "HIGH",
+              "BLOCKED",
+              "UNKNOWN"
+            ],
+            "title": "Risk Level"
+          },
+          "specs": {
+            "$ref": "#/components/schemas/PartSpecsSchema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_uid",
+          "part_id",
+          "revision",
+          "manufacturer",
+          "gate_status",
+          "memory_summary",
+          "risk_level",
+          "specs"
+        ],
+        "title": "CandidateAnalysisResult"
+      },
+      "CaseDecisionRequest": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "obsolete_part_id": {
+            "type": "string",
+            "title": "Obsolete Part Id"
+          },
+          "candidate_part_uid": {
+            "type": "string",
+            "title": "Candidate Part Uid"
+          },
+          "operating_context": {
+            "$ref": "#/components/schemas/OperatingContext"
+          },
+          "engineer_decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED_FOR_REVIEW",
+              "REJECTED",
+              "MORE_INFO"
+            ],
+            "title": "Engineer Decision"
+          },
+          "engineer_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Engineer Name"
+          },
+          "engineer_rationale": {
+            "type": "string",
+            "title": "Engineer Rationale",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "asset_id",
+          "obsolete_part_id",
+          "candidate_part_uid",
+          "operating_context",
+          "engineer_decision",
+          "engineer_name"
+        ],
+        "title": "CaseDecisionRequest"
+      },
+      "CaseDecisionResponse": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "obsolete_part_id": {
+            "type": "string",
+            "title": "Obsolete Part Id"
+          },
+          "candidate_part_uid": {
+            "type": "string",
+            "title": "Candidate Part Uid"
+          },
+          "engineer_decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED_FOR_REVIEW",
+              "REJECTED",
+              "MORE_INFO"
+            ],
+            "title": "Engineer Decision"
+          },
+          "engineer_name": {
+            "type": "string",
+            "title": "Engineer Name"
+          },
+          "engineer_rationale": {
+            "type": "string",
+            "title": "Engineer Rationale"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "facility_id",
+          "asset_id",
+          "obsolete_part_id",
+          "candidate_part_uid",
+          "engineer_decision",
+          "engineer_name",
+          "engineer_rationale",
+          "created_at",
+          "message"
+        ],
+        "title": "CaseDecisionResponse"
+      },
+      "CompareKPIs": {
+        "properties": {
+          "hard_constraint_violations": {
+            "type": "integer",
+            "title": "Hard Constraint Violations"
+          },
+          "evidence_traceability_pct": {
+            "type": "number",
+            "title": "Evidence Traceability Pct"
+          },
+          "repeat_failure_prevented": {
+            "type": "boolean",
+            "title": "Repeat Failure Prevented"
+          },
+          "temporal_revision_handled": {
+            "type": "boolean",
+            "title": "Temporal Revision Handled"
+          },
+          "summary_delta": {
+            "type": "string",
+            "title": "Summary Delta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hard_constraint_violations",
+          "evidence_traceability_pct",
+          "repeat_failure_prevented",
+          "temporal_revision_handled",
+          "summary_delta"
+        ],
+        "title": "CompareKPIs"
+      },
+      "CompareRequest": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "obsolete_part_id": {
+            "type": "string",
+            "title": "Obsolete Part Id"
+          },
+          "operating_context": {
+            "$ref": "#/components/schemas/OperatingContext"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "asset_id",
+          "obsolete_part_id",
+          "operating_context"
+        ],
+        "title": "CompareRequest"
+      },
+      "CompareResponse": {
+        "properties": {
+          "memory_off": {
+            "$ref": "#/components/schemas/AnalyzeResponse"
+          },
+          "memory_on": {
+            "$ref": "#/components/schemas/AnalyzeResponse"
+          },
+          "kpis": {
+            "$ref": "#/components/schemas/CompareKPIs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "memory_off",
+          "memory_on",
+          "kpis"
+        ],
+        "title": "CompareResponse"
+      },
+      "DemoResetResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "seeded_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Seeded Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "seeded_counts"
+        ],
+        "title": "DemoResetResponse"
+      },
+      "FacilitySchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "location"
+        ],
+        "title": "FacilitySchema"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "app": {
+            "type": "string",
+            "title": "App"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "database": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Database"
+          },
+          "hindsight": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Hindsight"
+          },
+          "groq": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Groq"
+          },
+          "groq_keys_configured": {
+            "type": "integer",
+            "title": "Groq Keys Configured",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "app",
+          "version",
+          "database",
+          "hindsight",
+          "groq"
+        ],
+        "title": "HealthResponse"
+      },
+      "OperatingContext": {
+        "properties": {
+          "duty_cycle": {
+            "type": "string",
+            "title": "Duty Cycle",
+            "default": "Continuous 24/7"
+          },
+          "ambient_temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambient Temp C"
+          },
+          "vibration_level": {
+            "type": "string",
+            "title": "Vibration Level",
+            "default": "Moderate"
+          },
+          "required_torque_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Torque Nm"
+          },
+          "required_voltage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Voltage"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "default": "Indoor Industrial"
+          }
+        },
+        "type": "object",
+        "title": "OperatingContext",
+        "description": "Operating conditions of the target industrial asset."
+      },
+      "OutcomeCreateRequest": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "observation_duration_days": {
+            "type": "integer",
+            "maximum": 3650.0,
+            "minimum": 0.0,
+            "title": "Observation Duration Days"
+          },
+          "outcome_status": {
+            "type": "string",
+            "enum": [
+              "SUCCESS",
+              "FAILURE",
+              "PARTIAL_FAILURE",
+              "PENDING",
+              "VERIFIED_SUCCESS",
+              "FAILURE_OVERHEATING",
+              "FAILURE_VIBRATION",
+              "INCONCLUSIVE"
+            ],
+            "title": "Outcome Status"
+          },
+          "verification_status": {
+            "type": "string",
+            "enum": [
+              "ENGINEER_VERIFIED",
+              "UNVERIFIED",
+              "UNVERIFIED_FIELD_REPORT",
+              "PENDING"
+            ],
+            "title": "Verification Status"
+          },
+          "field_notes": {
+            "type": "string",
+            "title": "Field Notes",
+            "default": ""
+          },
+          "supersedes_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Case Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "observation_duration_days",
+          "outcome_status",
+          "verification_status"
+        ],
+        "title": "OutcomeCreateRequest"
+      },
+      "OutcomeCreateResponse": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/OutcomeRecordSchema"
+          },
+          "retained": {
+            "type": "boolean",
+            "title": "Retained"
+          },
+          "quarantined": {
+            "type": "boolean",
+            "title": "Quarantined"
+          },
+          "hindsight_memory_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hindsight Memory Id"
+          },
+          "hindsight_retain_payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hindsight Retain Payload"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "retained",
+          "quarantined",
+          "message"
+        ],
+        "title": "OutcomeCreateResponse"
+      },
+      "OutcomeRecordSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "observation_duration_days": {
+            "type": "integer",
+            "title": "Observation Duration Days"
+          },
+          "outcome_status": {
+            "type": "string",
+            "title": "Outcome Status"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status"
+          },
+          "field_notes": {
+            "type": "string",
+            "title": "Field Notes"
+          },
+          "recorded_date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded Date"
+          },
+          "hindsight_memory_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hindsight Memory Id"
+          },
+          "supersedes_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Case Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "observation_duration_days",
+          "outcome_status",
+          "verification_status",
+          "field_notes",
+          "recorded_date"
+        ],
+        "title": "OutcomeRecordSchema"
+      },
+      "PartSpecsSchema": {
+        "properties": {
+          "part_uid": {
+            "type": "string",
+            "title": "Part Uid"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "manufacturer": {
+            "type": "string",
+            "title": "Manufacturer"
+          },
+          "voltage_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voltage Rating"
+          },
+          "max_temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Temp C"
+          },
+          "torque_rating_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Torque Rating Nm"
+          },
+          "lead_time_days": {
+            "type": "integer",
+            "title": "Lead Time Days"
+          },
+          "lifecycle_status": {
+            "type": "string",
+            "title": "Lifecycle Status"
+          },
+          "is_candidate": {
+            "type": "boolean",
+            "title": "Is Candidate",
+            "default": true
+          },
+          "supersedes_part_uid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Part Uid"
+          },
+          "revision_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_uid",
+          "id",
+          "revision",
+          "manufacturer",
+          "lead_time_days",
+          "lifecycle_status"
+        ],
+        "title": "PartSpecsSchema"
+      },
+      "PendingOutcomeCase": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "asset_name": {
+            "type": "string",
+            "title": "Asset Name"
+          },
+          "obsolete_part_id": {
+            "type": "string",
+            "title": "Obsolete Part Id"
+          },
+          "candidate_part_uid": {
+            "type": "string",
+            "title": "Candidate Part Uid"
+          },
+          "operating_context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Operating Context"
+          },
+          "engineer_name": {
+            "type": "string",
+            "title": "Engineer Name"
+          },
+          "engineer_rationale": {
+            "type": "string",
+            "title": "Engineer Rationale"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "facility_id",
+          "facility_name",
+          "asset_id",
+          "asset_name",
+          "obsolete_part_id",
+          "candidate_part_uid",
+          "operating_context",
+          "engineer_name",
+          "engineer_rationale",
+          "created_at"
+        ],
+        "title": "PendingOutcomeCase"
+      },
+      "RecalledMemoryItem": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "part_uid": {
+            "type": "string",
+            "title": "Part Uid"
+          },
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "outcome_status": {
+            "type": "string",
+            "title": "Outcome Status"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status",
+            "default": "ENGINEER_VERIFIED"
+          },
+          "observation_duration_days": {
+            "type": "integer",
+            "title": "Observation Duration Days"
+          },
+          "context_match_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Context Match Score"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "supersedes_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Case Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "part_uid",
+          "part_id",
+          "revision",
+          "facility_id",
+          "facility_name",
+          "outcome_status",
+          "observation_duration_days",
+          "context_match_score",
+          "date",
+          "summary"
+        ],
+        "title": "RecalledMemoryItem"
+      },
+      "RegistryResponse": {
+        "properties": {
+          "facilities": {
+            "items": {
+              "$ref": "#/components/schemas/FacilitySchema"
+            },
+            "type": "array",
+            "title": "Facilities"
+          },
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/AssetSchema"
+            },
+            "type": "array",
+            "title": "Assets"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartSpecsSchema"
+            },
+            "type": "array",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facilities",
+          "assets",
+          "parts"
+        ],
+        "title": "RegistryResponse"
+      },
+      "TimelineMemoryItem": {
+        "properties": {
+          "outcome_id": {
+            "type": "string",
+            "title": "Outcome Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "asset_id": {
+            "type": "string",
+            "title": "Asset Id"
+          },
+          "part_uid": {
+            "type": "string",
+            "title": "Part Uid"
+          },
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "outcome_status": {
+            "type": "string",
+            "title": "Outcome Status"
+          },
+          "verification_status": {
+            "type": "string",
+            "title": "Verification Status"
+          },
+          "observation_duration_days": {
+            "type": "integer",
+            "title": "Observation Duration Days"
+          },
+          "field_notes": {
+            "type": "string",
+            "title": "Field Notes"
+          },
+          "recorded_date": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded Date"
+          },
+          "hindsight_memory_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hindsight Memory Id"
+          },
+          "quarantined": {
+            "type": "boolean",
+            "title": "Quarantined"
+          },
+          "supersedes_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Case Id"
+          },
+          "operating_context": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Operating Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome_id",
+          "case_id",
+          "facility_id",
+          "facility_name",
+          "asset_id",
+          "part_uid",
+          "part_id",
+          "revision",
+          "outcome_status",
+          "verification_status",
+          "observation_duration_days",
+          "field_notes",
+          "recorded_date",
+          "quarantined",
+          "operating_context"
+        ],
+        "title": "TimelineMemoryItem"
+      },
+      "TimelineResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineMemoryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "TimelineResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

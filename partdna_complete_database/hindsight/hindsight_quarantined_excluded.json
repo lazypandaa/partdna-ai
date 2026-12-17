@@ -1,0 +1,142 @@
+[
+  {
+    "case_id": "CASE-2025-021",
+    "recorded_at": "2025-12-19T09:30:00Z",
+    "facility_id": "FAC-ALPHA",
+    "candidate_part_uid": "DRV-520-REV-B",
+    "verification_status": "UNVERIFIED",
+    "outcome_status": "FAILURE",
+    "quarantine_reason": "QUARANTINED: Unverified verbal/chat report",
+    "notes": "Unverified shift handover WhatsApp note alleging loud bearing hum on DRV-520-REV-B trial; no work order or accelerometer trace attached."
+  },
+  {
+    "case_id": "CASE-2026-011",
+    "recorded_at": "2026-06-02T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-610-REV-C",
+    "verification_status": "UNVERIFIED",
+    "outcome_status": "FAILURE",
+    "quarantine_reason": "QUARANTINED: Unverified contractor rumor",
+    "notes": "QUARANTINED UNVERIFIED REPORT: Visiting contractor casually mentioned DRV-610-REV-C 'probably trips on vibration at night shift'. No work order ID, vibration log, or engineer sign-off exists."
+  },
+  {
+    "case_id": "CASE-2026-021",
+    "recorded_at": "2026-10-14T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-700-REV-B",
+    "verification_status": "UNVERIFIED",
+    "outcome_status": "FAILURE",
+    "quarantine_reason": "QUARANTINED: Misattributed unverified phone report",
+    "notes": "QUARANTINED: Anonymous phone note said terminal box sparked; inspection found loose conduit cover on adjacent lighting feeder, not motor."
+  },
+  {
+    "case_id": "CASE-2026-022",
+    "recorded_at": "2026-10-22T09:30:00Z",
+    "facility_id": "FAC-ALPHA",
+    "candidate_part_uid": "DRV-260-REV-A",
+    "verification_status": "UNVERIFIED",
+    "outcome_status": "SUCCESS",
+    "quarantine_reason": "QUARANTINED: Incomplete draft lacking engineer sign-off",
+    "notes": "QUARANTINED: Draft spreadsheet row marked 'looks fine I think' without thermal reading, amp draw, or engineer signature."
+  },
+  {
+    "case_id": "CASE-2026-023",
+    "recorded_at": "2026-10-29T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-520-REV-C",
+    "verification_status": "UNVERIFIED",
+    "outcome_status": "SUCCESS",
+    "quarantine_reason": "QUARANTINED: Unverified vendor marketing claim",
+    "notes": "QUARANTINED: Vendor sales rep forwarded claim of '5000 hrs zero failure at another foundry' without verifiable plant log or serial numbers."
+  },
+  {
+    "case_id": "CASE-2026-024",
+    "recorded_at": "2026-11-04T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-520-REV-A",
+    "verification_status": "UNVERIFIED",
+    "outcome_status": "SUCCESS",
+    "quarantine_reason": "QUARANTINED: Unverified anecdotal counter-claim",
+    "notes": "QUARANTINED: Night shift claimed an old REV-A spare 'worked fine for a full week' — turns out unit ran mostly idle due to line changeover."
+  },
+  {
+    "case_id": "CASE-2026-025",
+    "recorded_at": "2026-11-11T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-840-REV-B",
+    "verification_status": "UNVERIFIED",
+    "outcome_status": "FAILURE",
+    "quarantine_reason": "QUARANTINED: Unverified fluid source",
+    "notes": "QUARANTINED: Verbal note of oil puddle under auger; awaiting oil-sample confirmation to distinguish gearbox vs hydraulic hose leak."
+  },
+  {
+    "case_id": "CASE-2026-028",
+    "recorded_at": "2026-11-24T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-520-REV-B",
+    "verification_status": "PENDING",
+    "outcome_status": "PENDING",
+    "quarantine_reason": "Awaiting post-installation observation window",
+    "notes": "Installed on alternate shift; awaiting 60-day IR thermography and vibration sign-off due 2027-01-23."
+  },
+  {
+    "case_id": "CASE-2026-029",
+    "recorded_at": "2026-11-27T09:30:00Z",
+    "facility_id": "FAC-ALPHA",
+    "candidate_part_uid": "DRV-410-REV-C",
+    "verification_status": "PENDING",
+    "outcome_status": "PENDING",
+    "quarantine_reason": "Awaiting post-installation observation window",
+    "notes": "Trial unit installed near upgraded heat hood; 30-day seal inspection due 2026-12-27."
+  },
+  {
+    "case_id": "CASE-2026-030",
+    "recorded_at": "2026-12-01T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-610-REV-C",
+    "verification_status": "PENDING",
+    "outcome_status": "PENDING",
+    "quarantine_reason": "Awaiting post-installation observation window",
+    "notes": "Replacement swap complete; awaiting dye-penetrant flange check and load amp report."
+  },
+  {
+    "case_id": "CASE-2026-031",
+    "recorded_at": "2026-12-04T09:30:00Z",
+    "facility_id": "FAC-ALPHA",
+    "candidate_part_uid": "DRV-260-REV-A",
+    "verification_status": "PENDING",
+    "outcome_status": "PENDING",
+    "quarantine_reason": "Awaiting post-installation observation window",
+    "notes": "Running normally after commissioning; pending formal 30-day sign-off."
+  },
+  {
+    "case_id": "CASE-2026-032",
+    "recorded_at": "2026-12-08T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-520-REV-C",
+    "verification_status": "PENDING",
+    "outcome_status": "PENDING",
+    "quarantine_reason": "Awaiting post-installation observation window",
+    "notes": "Independent blower drive commissioned; scheduled for peak-load IR check next week."
+  },
+  {
+    "case_id": "CASE-2026-033",
+    "recorded_at": "2026-12-11T09:30:00Z",
+    "facility_id": "FAC-BETA",
+    "candidate_part_uid": "DRV-700-REV-B",
+    "verification_status": "PENDING",
+    "outcome_status": "PENDING",
+    "quarantine_reason": "Awaiting post-installation observation window",
+    "notes": "Monitored through initial break-in; oil particle count sample scheduled at day 30."
+  },
+  {
+    "case_id": "CASE-2026-034",
+    "recorded_at": "2026-12-14T09:30:00Z",
+    "facility_id": "FAC-ALPHA",
+    "candidate_part_uid": "DRV-550-REV-B",
+    "verification_status": "PENDING",
+    "outcome_status": "PENDING",
+    "quarantine_reason": "Awaiting post-installation observation window",
+    "notes": "Just commissioned with VFD upgrade; 48-hour initial check clean, 60-day verification pending."
+  }
+]

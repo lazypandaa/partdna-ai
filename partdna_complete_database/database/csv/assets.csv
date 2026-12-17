@@ -1,0 +1,11 @@
+asset_id,facility_id,name,line_zone,current_obsolete_part_uid,required_voltage_v,min_torque_nm,nominal_ambient_temp_c,peak_ambient_temp_c,duty_class,vfd_controlled,vibration_mm_s,required_ip_rating,mounting_flange,criticality_tier
+AST-PA-01,FAC-ALPHA,Carton Line 1 Infeed Conveyor,Packing Hall A,OEM-BDX-280,415,200,26,30,LIGHT,False,1.4,IP54,IEC-B14-160,NON_SAFETY_STANDARD
+AST-PA-02,FAC-ALPHA,Case Erector Transfer Belt,Packing Hall A,OEM-VTR-350,415,290,27,31,MEDIUM,False,1.8,IP54,IEC-B5-200,NON_SAFETY_STANDARD
+AST-PA-03,FAC-ALPHA,Auto-Sorter Divergence Belt,Dispatch Bay 2,OEM-BDX-280,415,215,25,29,LIGHT,True,1.3,IP54,IEC-B14-160,NON_SAFETY_STANDARD
+AST-PA-04,FAC-ALPHA,Pallet Accumulation Roller Line,Palletizing Wing,OEM-KVR-400,415,380,28,31,MEDIUM,False,1.9,IP54,IEC-B5-250,NON_SAFETY_STANDARD
+AST-PA-05,FAC-ALPHA,Shrink-Wrap Exit Conveyor,Packing Hall B,OEM-VTR-350,415,300,29,34,MEDIUM,True,2.0,IP54,IEC-B5-200,NON_SAFETY_STANDARD
+AST-PB-01,FAC-BETA,Primary Sand Return Conveyor,Foundry Bay 1,OEM-HLM-500,415,610,44,48,SEVERE,True,4.8,IP65,IEC-B5-300,NON_SAFETY_STANDARD
+AST-PB-02,FAC-BETA,Casting Shakeout Feeder Belt,Foundry Bay 2,OEM-HLM-500,415,625,45,49,SEVERE,False,5.3,IP66,IEC-B5-300,NON_SAFETY_STANDARD
+AST-PB-03,FAC-BETA,Heavy Palletizer Main Drive Conveyor,Bulk Transfer Line 3,OEM-KVR-400,415,400,43,46,HIGH,True,3.7,IP65,IEC-B5-250,NON_SAFETY_STANDARD
+AST-PB-04,FAC-BETA,Inclined Limestone Auger Conveyor,Hopper Feed Zone,OEM-TRN-600,415,510,42,45,HIGH,False,4.1,IP65,IEC-B5-250,NON_SAFETY_STANDARD
+AST-PB-05,FAC-BETA,Furnace Cooling Tunnel Outfeed,Thermal Bay 4,OEM-KVR-400,415,405,45,48,HIGH,True,3.9,IP65,IEC-B5-250,NON_SAFETY_STANDARD

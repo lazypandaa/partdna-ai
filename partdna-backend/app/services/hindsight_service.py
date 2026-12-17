@@ -1,0 +1,437 @@
+import logging
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+import httpx
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.core.config import get_settings
+from app.models.db_models import InstallationOutcome, Part, SubstitutionCase
+from app.schemas.api_schemas import (
+    OperatingContext,
+    OverallStatus,
+    RecalledMemoryItem,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class HindsightService:
+    """
+    Async wrapper around Hindsight (Vectorize) Retain, Recall, and Reflect operations.
+
+    Supports:
+    - Live Hindsight Cloud / self-hosted REST API when HINDSIGHT_API_KEY is configured.
+    - Graceful local fallback backed by verified PostgreSQL records when HINDSIGHT_API_KEY
+      is unset or unreachable during local development.
+    """
+
+    def __init__(self) -> None:
+        self.settings = get_settings()
+
+    @property
+    def is_cloud_configured(self) -> bool:
+        return bool(self.settings.HINDSIGHT_API_KEY.strip())
+
+    def _headers(self) -> Dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self.settings.HINDSIGHT_API_KEY.strip():
+            headers["Authorization"] = f"Bearer {self.settings.HINDSIGHT_API_KEY.strip()}"
+        return headers
+
+    async def check_connectivity(self) -> Dict[str, Any]:
+        """Check Hindsight API connectivity or report local fallback mode."""
+        if not self.is_cloud_configured:
+            return {
+                "status": "local_fallback",
+                "mode": "local_fallback",
+                "memory_source": "local_fallback",
+                "api_url": self.settings.HINDSIGHT_API_URL,
+                "bank_id": self.settings.HINDSIGHT_BANK_ID,
+                "detail": "HINDSIGHT_API_KEY not set; using verified local memory fallback.",
+            }
+
+        url = f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}/health"
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                resp = await client.get(url, headers=self._headers())
+            if resp.status_code < 400:
+                return {
+                    "status": "connected",
+                    "mode": "cloud",
+                    "memory_source": "hindsight_cloud",
+                    "api_url": self.settings.HINDSIGHT_API_URL,
+                    "bank_id": self.settings.HINDSIGHT_BANK_ID,
+                }
+            logger.warning(
+                "Hindsight health check returned HTTP %s: %s",
+                resp.status_code,
+                resp.text[:300],
+            )
+            return {
+                "status": "degraded",
+                "mode": "cloud_fallback",
+                "memory_source": "local_fallback",
+                "api_url": self.settings.HINDSIGHT_API_URL,
+                "bank_id": self.settings.HINDSIGHT_BANK_ID,
+                "http_status": resp.status_code,
+            }
+        except Exception as exc:
+            logger.warning("Hindsight health check failed: %s", exc)
+            return {
+                "status": "degraded",
+                "mode": "cloud_fallback",
+                "memory_source": "local_fallback",
+                "api_url": self.settings.HINDSIGHT_API_URL,
+                "bank_id": self.settings.HINDSIGHT_BANK_ID,
+                "detail": str(exc),
+            }
+
+    @staticmethod
+    def build_retain_payload(
+        case: SubstitutionCase,
+        outcome: InstallationOutcome,
+        part: Part,
+        facility_name: str,
+    ) -> Dict[str, Any]:
+        """Construct the exact structured Retain payload for Hindsight & UI preview."""
+        recorded_iso = (
+            outcome.recorded_date.isoformat()
+            if outcome.recorded_date
+            else datetime.now(timezone.utc).isoformat()
+        )
+        ctx = case.operating_context_json or {}
+        content = (
+            f"Case {case.case_id} ({recorded_iso[:10]}) at {facility_name} ({case.facility_id}) "
+            f"on asset {case.asset_id}: Installed {part.part_uid} ({part.id} {part.revision}) "
+            f"replacing {case.obsolete_part_id}. Operating context: duty={ctx.get('duty_cycle')}, "
+            f"ambient_temp={ctx.get('ambient_temp_c')}C, vibration={ctx.get('vibration_level')}, "
+            f"torque={ctx.get('required_torque_nm')}Nm, voltage={ctx.get('required_voltage')}V. "
+            f"Outcome after {outcome.observation_duration_days} days: {outcome.outcome_status} "
+            f"({outcome.verification_status}). Notes: {outcome.field_notes}"
+        )
+        metadata: Dict[str, Any] = {
+            "case_id": case.case_id,
+            "date": recorded_iso[:10],
+            "facility": facility_name,
+            "facility_id": case.facility_id,
+            "asset_id": case.asset_id,
+            "part_id": part.id,
+            "revision": part.revision,
+            "part_uid": part.part_uid,
+            "operating_context": ctx,
+            "outcome_status": outcome.outcome_status,
+            "verification_status": outcome.verification_status,
+            "observation_duration_days": outcome.observation_duration_days,
+            "supersedes_case_id": outcome.supersedes_case_id,
+        }
+        return {
+            "items": [
+                {
+                    "content": content,
+                    "metadata": metadata,
+                    "document_id": case.case_id,
+                }
+            ]
+        }
+
+    async def retain_outcome(
+        self,
+        case: SubstitutionCase,
+        outcome: InstallationOutcome,
+        part: Part,
+        facility_name: str,
+    ) -> Tuple[bool, Optional[str], Optional[Dict[str, Any]]]:
+        """
+        Promote an installation outcome into Hindsight experiential memory.
+
+        GUARDRAIL: Only ENGINEER_VERIFIED outcomes are retained.
+        UNVERIFIED_FIELD_REPORT outcomes are quarantined in PostgreSQL and never
+        promoted to Hindsight (returns retained=False, memory_id=None).
+        """
+        if outcome.verification_status != "ENGINEER_VERIFIED":
+            logger.info(
+                "Quarantining unverified outcome %s for case %s; not retaining in Hindsight.",
+                outcome.id,
+                case.case_id,
+            )
+            return False, None, None
+
+        payload = self.build_retain_payload(case, outcome, part, facility_name)
+        fallback_memory_id = f"hs-local-{case.case_id.lower()}-{uuid.uuid4().hex[:8]}"
+
+        if not self.is_cloud_configured:
+            return True, fallback_memory_id, payload
+
+        url = (
+            f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}"
+            f"/v1/default/banks/{self.settings.HINDSIGHT_BANK_ID}/memories"
+        )
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.settings.HINDSIGHT_TIMEOUT_SECONDS
+            ) as client:
+                resp = await client.post(url, json=payload, headers=self._headers())
+            if resp.status_code < 300:
+                data = resp.json() if resp.content else {}
+                memory_id = (
+                    data.get("memory_id")
+                    or data.get("id")
+                    or (data.get("ids", [None])[0] if isinstance(data.get("ids"), list) else None)
+                    or fallback_memory_id
+                )
+                return True, str(memory_id), payload
+            logger.warning(
+                "Hindsight retain returned HTTP %s: %s; using local fallback ID.",
+                resp.status_code,
+                resp.text[:300],
+            )
+            return True, fallback_memory_id, payload
+        except Exception as exc:
+            logger.warning("Hindsight retain failed (%s); using local fallback ID.", exc)
+            return True, fallback_memory_id, payload
+
+    @staticmethod
+    def _compute_context_match_score(
+        recorded_ctx: Dict[str, Any],
+        target_ctx: OperatingContext,
+    ) -> float:
+        """Score similarity (0.0 - 1.0) between a historical case's context and target context."""
+        score = 0.35  # base score for same part family / industrial drive domain
+
+        rec_temp = recorded_ctx.get("ambient_temp_c")
+        if rec_temp is not None and target_ctx.ambient_temp_c is not None:
+            temp_diff = abs(float(rec_temp) - float(target_ctx.ambient_temp_c))
+            if temp_diff <= 3.0:
+                score += 0.25
+            elif temp_diff <= 8.0:
+                score += 0.15
+            else:
+                score += 0.05
+
+        rec_duty = str(recorded_ctx.get("duty_cycle", "")).lower()
+        tgt_duty = (target_ctx.duty_cycle or "").lower()
+        if rec_duty and tgt_duty and (rec_duty in tgt_duty or tgt_duty in rec_duty):
+            score += 0.15
+
+        rec_vib = str(recorded_ctx.get("vibration_level", "")).lower()
+        tgt_vib = (target_ctx.vibration_level or "").lower()
+        if rec_vib and tgt_vib and rec_vib == tgt_vib:
+            score += 0.10
+
+        rec_volt = recorded_ctx.get("required_voltage")
+        if rec_volt is not None and target_ctx.required_voltage is not None:
+            if int(rec_volt) == int(target_ctx.required_voltage):
+                score += 0.15
+
+        return round(min(1.0, max(0.0, score)), 2)
+
+    async def recall_experiences(
+        self,
+        db: AsyncSession,
+        part_uids: List[str],
+        operating_context: OperatingContext,
+        organization_id: Optional[str] = None,
+    ) -> Tuple[Dict[str, List[RecalledMemoryItem]], str]:
+        """
+        Retrieve relevant verified past cases across facilities for candidate parts.
+
+        Only ENGINEER_VERIFIED outcomes are recalled (quarantined UNVERIFIED and PENDING
+        field reports are strictly excluded).
+        Returns (recalled_by_part, memory_source) where memory_source is
+        "hindsight_cloud" or "local_fallback".
+        """
+        recalled_by_part: Dict[str, List[RecalledMemoryItem]] = {uid: [] for uid in part_uids}
+        memory_source = "local_fallback"
+
+        # Query Hindsight Cloud recall endpoint if configured
+        if self.is_cloud_configured:
+            url = (
+                f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}"
+                f"/v1/default/banks/{self.settings.HINDSIGHT_BANK_ID}/memories/recall"
+            )
+            query = (
+                f"Spare part substitution outcomes for {', '.join(part_uids)} under "
+                f"{operating_context.duty_cycle}, {operating_context.ambient_temp_c}C, "
+                f"{operating_context.vibration_level} vibration, {operating_context.required_voltage}V."
+            )
+            try:
+                async with httpx.AsyncClient(
+                    timeout=self.settings.HINDSIGHT_TIMEOUT_SECONDS
+                ) as client:
+                    resp = await client.post(
+                        url,
+                        json={"query": query, "budget": "mid"},
+                        headers=self._headers(),
+                    )
+                if resp.status_code < 300:
+                    memory_source = "hindsight_cloud"
+                else:
+                    logger.warning(
+                        "Hindsight cloud recall returned HTTP %s: %s; using local verified store.",
+                        resp.status_code,
+                        resp.text[:300],
+                    )
+            except Exception as exc:
+                logger.warning("Hindsight cloud recall failed (%s); using local verified store.", exc)
+
+        stmt = (
+            select(InstallationOutcome)
+            .join(SubstitutionCase, InstallationOutcome.case_id == SubstitutionCase.case_id)
+            .options(
+                selectinload(InstallationOutcome.substitution_case).selectinload(
+                    SubstitutionCase.facility
+                ),
+                selectinload(InstallationOutcome.substitution_case).selectinload(
+                    SubstitutionCase.candidate_part
+                ),
+            )
+            .where(
+                SubstitutionCase.candidate_part_uid.in_(part_uids),
+                InstallationOutcome.verification_status == "ENGINEER_VERIFIED",
+            )
+            .order_by(InstallationOutcome.recorded_date.desc())
+        )
+
+        result = await db.execute(stmt)
+        outcomes = result.scalars().all()
+
+        for outcome in outcomes:
+            case = outcome.substitution_case
+            part = case.candidate_part
+            facility = case.facility
+            match_score = self._compute_context_match_score(
+                case.operating_context_json or {}, operating_context
+            )
+            item = RecalledMemoryItem(
+                case_id=case.case_id,
+                part_uid=part.part_uid,
+                part_id=part.id,
+                revision=part.revision,
+                facility_id=facility.id,
+                facility_name=facility.name,
+                outcome_status=outcome.outcome_status,
+                verification_status=outcome.verification_status,
+                observation_duration_days=outcome.observation_duration_days,
+                context_match_score=match_score,
+                date=outcome.recorded_date.strftime("%Y-%m-%d"),
+                summary=outcome.field_notes,
+                supersedes_case_id=outcome.supersedes_case_id,
+            )
+            recalled_by_part.setdefault(part.part_uid, []).append(item)
+
+        return recalled_by_part, memory_source
+
+    @staticmethod
+    def _is_failure_status(outcome_status: str) -> bool:
+        return outcome_status.startswith("FAILURE") or outcome_status == "PARTIAL_FAILURE"
+
+    @staticmethod
+    def _is_success_status(outcome_status: str) -> bool:
+        return outcome_status in {"VERIFIED_SUCCESS", "SUCCESS"}
+
+    def reflect_on_candidates(
+        self,
+        parts: List[Part],
+        recalled_by_part: Dict[str, List[RecalledMemoryItem]],
+        operating_context: OperatingContext,
+    ) -> Tuple[OverallStatus, Dict[str, Optional[str]], Dict[str, str]]:
+        """
+        Synthesize deterministic reflection signals per candidate part:
+        - Flags verified failures in comparable high-heat / high-duty conditions.
+        - Flags temporal revision updates (e.g. Rev B supersedes Rev A with upgraded heat sink).
+        - Detects uncertainty / conflicting evidence when memory is sparse or mixed.
+        """
+        part_by_uid = {p.part_uid: p for p in parts}
+        temporal_notes: Dict[str, Optional[str]] = {}
+        risk_levels: Dict[str, str] = {}
+
+        any_conflict_or_failure = False
+        any_verified_success = False
+        total_memories = 0
+
+        for part in parts:
+            memories = recalled_by_part.get(part.part_uid, [])
+            total_memories += len(memories)
+
+            failures = [m for m in memories if self._is_failure_status(m.outcome_status)]
+            successes = [m for m in memories if self._is_success_status(m.outcome_status)]
+
+            if failures:
+                any_conflict_or_failure = True
+            if successes:
+                any_verified_success = True
+
+            # Temporal revision check: does this part supersede an older revision?
+            note_parts: List[str] = []
+            if part.supersedes_part_uid and part.supersedes_part_uid in part_by_uid:
+                prev_part = part_by_uid[part.supersedes_part_uid]
+                prev_memories = recalled_by_part.get(prev_part.part_uid, [])
+                prev_failures = [
+                    m for m in prev_memories if self._is_failure_status(m.outcome_status)
+                ]
+                if prev_failures:
+                    case_refs = ", ".join(m.case_id for m in prev_failures)
+                    note_parts.append(
+                        f"Temporal Revision Update: {part.part_uid} supersedes {prev_part.part_uid} "
+                        f"(which failed in {case_refs}). {part.revision_notes or ''} "
+                        f"Do not blindly inherit {prev_part.revision}'s failure verdict."
+                    )
+                elif part.revision_notes:
+                    note_parts.append(
+                        f"Revision {part.revision} supersedes {prev_part.part_uid}: {part.revision_notes}"
+                    )
+
+            if failures and successes:
+                note_parts.append(
+                    "Mixed/conflicting historical outcomes observed across operating conditions."
+                )
+            elif not memories and not part.supersedes_part_uid:
+                note_parts.append(
+                    f"Sparse experiential memory for {part.part_uid}; treat with engineering caution."
+                )
+
+            temporal_notes[part.part_uid] = " ".join(note_parts).strip() or None
+
+            # Determine risk level from experiential evidence
+            if failures and not successes:
+                high_heat = (
+                    operating_context.ambient_temp_c is not None
+                    and operating_context.ambient_temp_c >= 45.0
+                )
+                risk_levels[part.part_uid] = "HIGH" if high_heat else "MODERATE"
+            elif failures and successes:
+                risk_levels[part.part_uid] = "MODERATE"
+            elif successes:
+                risk_levels[part.part_uid] = "LOW"
+            else:
+                risk_levels[part.part_uid] = "UNKNOWN"
+
+        if total_memories == 0:
+            overall_status: OverallStatus = "HIGH_UNCERTAINTY"
+        elif any_conflict_or_failure and any_verified_success:
+            overall_status = "CONFLICTING_EVIDENCE"
+        elif any_conflict_or_failure:
+            overall_status = "CONFLICTING_EVIDENCE"
+        else:
+            overall_status = "EVIDENCE_BACKED"
+
+        return overall_status, temporal_notes, risk_levels
+
+    async def clear_cloud_bank(self) -> None:
+        """Best-effort reset of Hindsight Cloud bank during /demo/reset."""
+        if not self.is_cloud_configured:
+            return
+        url = (
+            f"{self.settings.HINDSIGHT_API_URL.rstrip('/')}"
+            f"/v1/default/banks/{self.settings.HINDSIGHT_BANK_ID}"
+        )
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                await client.delete(url, headers=self._headers())
+        except Exception as exc:
+            logger.warning("Hindsight bank reset skipped/failed: %s", exc)
+

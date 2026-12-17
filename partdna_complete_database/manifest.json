@@ -1,0 +1,194 @@
+{
+  "package": "partdna_complete_database",
+  "version": "1.1.0",
+  "generated_at": "2026-12-17T13:25:00+05:30",
+  "hindsight_cloud_api_url": "https://api.hindsight.vectorize.io",
+  "csv_counts": {
+    "assets.csv": {
+      "rows": 10,
+      "cols": 15
+    },
+    "demo_scenarios.csv": {
+      "rows": 5,
+      "cols": 6
+    },
+    "eval_dataset.csv": {
+      "rows": 20,
+      "cols": 17
+    },
+    "facilities.csv": {
+      "rows": 2,
+      "cols": 13
+    },
+    "installation_outcomes.csv": {
+      "rows": 61,
+      "cols": 19
+    },
+    "parts.csv": {
+      "rows": 25,
+      "cols": 23
+    },
+    "substitution_cases.csv": {
+      "rows": 61,
+      "cols": 20
+    }
+  },
+  "total_files_excluding_manifest": 31,
+  "files": [
+    {
+      "path": ".env.example",
+      "bytes": 632,
+      "sha256": "7d0aad4772979b78943511602f2078aedefb61fc5ce051557533c78830b77e42"
+    },
+    {
+      "path": "IMPORT_PROMPT_FOR_CODING_AGENT.md",
+      "bytes": 2038,
+      "sha256": "a2b2d08506e1e1682837b1c08ac8e38b35f8298783d94f9f04aed4dc24cd3c98"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4231,
+      "sha256": "1568fd1c1086d1e01df24fc08c478d935ec59b62fc70a8b93634841ed4f60967"
+    },
+    {
+      "path": "scripts/import_csv_to_postgres.py",
+      "bytes": 1692,
+      "sha256": "ba3a8fba86018d34c31fe6731eab8714049a8bf88419f7d14f3e679028739821"
+    },
+    {
+      "path": "scripts/load_local_sqlite.py",
+      "bytes": 9624,
+      "sha256": "429f1bad7a6615b940126a915a6c3318ad000cf46d1386c4b4631a40e7458590"
+    },
+    {
+      "path": "scripts/validate_dataset.py",
+      "bytes": 3541,
+      "sha256": "004e1e7a5115cc2667ad016673496a540f369b5a972cfd4142c79d9420169190"
+    },
+    {
+      "path": "eval/eval_dataset.json",
+      "bytes": 19705,
+      "sha256": "a20600db76265b60082c9f91fe1c60bfcc56e1b3ca95feb86d4552d15600c90e"
+    },
+    {
+      "path": "eval/eval_summary_template.json",
+      "bytes": 614,
+      "sha256": "9b4b6a4c9278093a5a24b973e71acb1793d972e56bb88d8b9940621dff260bca"
+    },
+    {
+      "path": "hindsight/hindsight_quarantined_excluded.json",
+      "bytes": 6082,
+      "sha256": "3145871dd61a87b22ecdaa7014863900f3b164227dd0f6b0a3e9f2b14a23c122"
+    },
+    {
+      "path": "hindsight/hindsight_retain_items.json",
+      "bytes": 81029,
+      "sha256": "352b454926f2d0d02342fbcf81a029be300489ea8a3095ee42eaef7d4ffda5b8"
+    },
+    {
+      "path": "hindsight/rag_corpus.jsonl",
+      "bytes": 46850,
+      "sha256": "0c33793dd38f05f85b2764e6650b0510bb70eff80f6245c3d21c15543736e6db"
+    },
+    {
+      "path": "hindsight/seed_hindsight.py",
+      "bytes": 3985,
+      "sha256": "06d6eebb2fdb7a28b74c58d2031a7fd7f4eb6fbd20c98770bdbc138da2d330fa"
+    },
+    {
+      "path": "database/excel/PartDNA_Dataset_Explorer.xlsx",
+      "bytes": 31920,
+      "sha256": "52c27d3f8c555015b8e620d365778a5da3f7cac63620469a277ae3cbb65ed8a3"
+    },
+    {
+      "path": "database/sqlite/partdna_local.db",
+      "bytes": 114688,
+      "sha256": "acf59c5a01413bab030d7fafcfe42d313a15d4e9d6e855a1239bb919c1386bb8"
+    },
+    {
+      "path": "database/sql/import_csv_psql.sql",
+      "bytes": 2302,
+      "sha256": "a06a991942b9e6a75b7f206a79b9935e176d3e562518faf51fbb22acce688ab7"
+    },
+    {
+      "path": "database/sql/schema.sql",
+      "bytes": 3691,
+      "sha256": "9edc094bddce7c462d266037e6359a798d86b224257ad498658232592a6432c5"
+    },
+    {
+      "path": "database/sql/seed_postgres.sql",
+      "bytes": 113420,
+      "sha256": "02a0de1e03c3bd741e5d820f1b4bc53d70fe7af6f8591d40c5d89267674fcecf"
+    },
+    {
+      "path": "database/json/assets.json",
+      "bytes": 5206,
+      "sha256": "f0251b438e79b03e73274fff7924028bba1d8beb70c0aa283f7d9824f89c0b8c"
+    },
+    {
+      "path": "database/json/demo_scenarios.json",
+      "bytes": 4508,
+      "sha256": "906542e47d49aa0a7de59768fcb6d53a677dc2b2899d5e47508a7b9c3ee2ca6b"
+    },
+    {
+      "path": "database/json/facilities.json",
+      "bytes": 1086,
+      "sha256": "d86de4fdaf21fac28b5048acf8a242d1c1c0e3b696aaccf5c2997ed37ab337f3"
+    },
+    {
+      "path": "database/json/installation_outcomes.json",
+      "bytes": 47887,
+      "sha256": "e9d70d6b7a9365148be66adba13d898d53337aadb8e7a94eb876e4be84965e3c"
+    },
+    {
+      "path": "database/json/partdna_full_bundle.json",
+      "bytes": 131518,
+      "sha256": "e419f12e1d8f6913bf07bd7d900dd6be39c1735630651c602d0556435f3cb237"
+    },
+    {
+      "path": "database/json/parts.json",
+      "bytes": 20384,
+      "sha256": "210fbafefb76c3a9a973ebc664e54fc15725434c5ef7c657772f73055750c525"
+    },
+    {
+      "path": "database/json/substitution_cases.json",
+      "bytes": 44326,
+      "sha256": "37aae4d620a35a412b5da35e40671d8770ffc6de2e46ab094019bb3326b0ae9c"
+    },
+    {
+      "path": "database/csv/assets.csv",
+      "bytes": 1676,
+      "sha256": "2542e3ed2d5bb9c56df633880d75065c82dad55b004882b141eb4039fe0e823e"
+    },
+    {
+      "path": "database/csv/demo_scenarios.csv",
+      "bytes": 3547,
+      "sha256": "3429a779cbf8caa07754fb3cee9196f0cf887aa9313b5b76648d00b522dbc0ca"
+    },
+    {
+      "path": "database/csv/eval_dataset.csv",
+      "bytes": 6725,
+      "sha256": "d07d0b0a1fd3ce3262d10af599708c7596a04615cd93a1b68b6b9fbf8ba81112"
+    },
+    {
+      "path": "database/csv/facilities.csv",
+      "bytes": 638,
+      "sha256": "d2008920e88b635f5ef360ddfb1100078b7660627f07505ca9b467b053462005"
+    },
+    {
+      "path": "database/csv/installation_outcomes.csv",
+      "bytes": 18615,
+      "sha256": "3572a520b60487d0a639022196b921cfdd05f02e5a8db38dedaeed9cf6ba2510"
+    },
+    {
+      "path": "database/csv/parts.csv",
+      "bytes": 6778,
+      "sha256": "bb9552053b395c2c4b93f1df9f3978b80061249e104316eb90d27e6419d6ed23"
+    },
+    {
+      "path": "database/csv/substitution_cases.csv",
+      "bytes": 11441,
+      "sha256": "f7c41159f7ec3eb8460dac1568aef581f7d7a8a15c5d37ec32530451a623bd8c"
+    }
+  ]
+}
