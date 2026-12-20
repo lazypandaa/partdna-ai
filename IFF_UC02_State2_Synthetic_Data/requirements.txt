@@ -1,0 +1,2 @@
+numpy==2.3.5
+# Optional typed parquet export: pyarrow==26.0.1

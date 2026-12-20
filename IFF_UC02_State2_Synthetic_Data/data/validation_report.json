@@ -1,0 +1,1429 @@
+{
+  "status": "PASS",
+  "checks_passed": 282,
+  "checks_failed": 0,
+  "metrics": {
+    "entities": 5,
+    "plants": 8,
+    "unique_materials": 110,
+    "material_plant_combinations": 195,
+    "transactions": 3045,
+    "movements": 17456,
+    "orders": 1800,
+    "total_rows": 274443
+  },
+  "checks": [
+    {
+      "check": "File integrity D01_manufacturing_variance.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D01_manufacturing_variance.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D02_gl_variance.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D02_gl_variance.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D03_process_order_component.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D03_process_order_component.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D04_purchase_price_history.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D04_purchase_price_history.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D05_cost_estimate_component.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D05_cost_estimate_component.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D06_bom_edge.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D06_bom_edge.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D07_average_actual_cost.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D07_average_actual_cost.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D08_stock_on_hand.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D08_stock_on_hand.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D09_goods_in_transit.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D09_goods_in_transit.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D10_mfr13_snapshot.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D10_mfr13_snapshot.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D11_tp_accounting_raw.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D11_tp_accounting_raw.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D12_tp_markup_version.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D12_tp_markup_version.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D13_intercompany_bill_line.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D13_intercompany_bill_line.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D14_product_flow_evidence.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D14_product_flow_evidence.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D15_material_plant_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D15_material_plant_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D16_organization_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D16_organization_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D17_partner_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D17_partner_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D18_fx_rate.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D18_fx_rate.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D19_baseline_price.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D19_baseline_price.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D20_sales_billing_line.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D20_sales_billing_line.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D21_landed_cost_line.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D21_landed_cost_line.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D22_inventory_movement.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D22_inventory_movement.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D23_financial_reporting.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D23_financial_reporting.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D24_policy_clause.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D24_policy_clause.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D25_entity_margin_policy.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D25_entity_margin_policy.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D26_tax_tariff_assumption.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D26_tax_tariff_assumption.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D27_demand_plan.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D27_demand_plan.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D28_supply_constraint.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D28_supply_constraint.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D29_finance_parallel_result.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D29_finance_parallel_result.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D30_close_calendar.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D30_close_calendar.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity D31_audit_event.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows D31_audit_event.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E01_erp_identity_mapping.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E01_erp_identity_mapping.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E02_uom_conversion.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E02_uom_conversion.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E03_run_manifest.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E03_run_manifest.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E04_normalization_ledger.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E04_normalization_ledger.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E05_lineage_evidence.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E05_lineage_evidence.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E06_review_exception.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E06_review_exception.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E07_phase_decision.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E07_phase_decision.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity E15_route_lane.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows E15_route_lane.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_batch_lineage.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_batch_lineage.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_batch_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_batch_master.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_batch_rm_genealogy.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_batch_rm_genealogy.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_batch_tp_cost_slice.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_batch_tp_cost_slice.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_movement_cost_basis.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_movement_cost_basis.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_production_output.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_production_output.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_sales_actual_cost.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_sales_actual_cost.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_source_record_manifest.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_source_record_manifest.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_workcentre_activity.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_workcentre_activity.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_group_consolidation.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_group_consolidation.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_path_registry.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_path_registry.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_recognition_link.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_recognition_link.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_source_snapshot_membership.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_source_snapshot_membership.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_shipment_event.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_shipment_event.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_inventory_aging.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_inventory_aging.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "File integrity X_forecast_actual_comparison.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CSV rows X_forecast_actual_comparison.csv",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Required values and types D01",
+      "status": "PASS",
+      "detail": "5658 rows"
+    },
+    {
+      "check": "Required values and types D02",
+      "status": "PASS",
+      "detail": "180 rows"
+    },
+    {
+      "check": "Required values and types D03",
+      "status": "PASS",
+      "detail": "5821 rows"
+    },
+    {
+      "check": "Required values and types D04",
+      "status": "PASS",
+      "detail": "5370 rows"
+    },
+    {
+      "check": "Required values and types D05",
+      "status": "PASS",
+      "detail": "150 rows"
+    },
+    {
+      "check": "Required values and types D06",
+      "status": "PASS",
+      "detail": "280 rows"
+    },
+    {
+      "check": "Required values and types D07",
+      "status": "PASS",
+      "detail": "720 rows"
+    },
+    {
+      "check": "Required values and types D08",
+      "status": "PASS",
+      "detail": "3766 rows"
+    },
+    {
+      "check": "Required values and types D09",
+      "status": "PASS",
+      "detail": "120 rows"
+    },
+    {
+      "check": "Required values and types D10",
+      "status": "PASS",
+      "detail": "3000 rows"
+    },
+    {
+      "check": "Required values and types D11",
+      "status": "PASS",
+      "detail": "3000 rows"
+    },
+    {
+      "check": "Required values and types D12",
+      "status": "PASS",
+      "detail": "155 rows"
+    },
+    {
+      "check": "Required values and types D13",
+      "status": "PASS",
+      "detail": "3045 rows"
+    },
+    {
+      "check": "Required values and types D14",
+      "status": "PASS",
+      "detail": "8610 rows"
+    },
+    {
+      "check": "Required values and types D15",
+      "status": "PASS",
+      "detail": "195 rows"
+    },
+    {
+      "check": "Required values and types D16",
+      "status": "PASS",
+      "detail": "8 rows"
+    },
+    {
+      "check": "Required values and types D17",
+      "status": "PASS",
+      "detail": "28 rows"
+    },
+    {
+      "check": "Required values and types D18",
+      "status": "PASS",
+      "detail": "180 rows"
+    },
+    {
+      "check": "Required values and types D19",
+      "status": "PASS",
+      "detail": "60 rows"
+    },
+    {
+      "check": "Required values and types D20",
+      "status": "PASS",
+      "detail": "1420 rows"
+    },
+    {
+      "check": "Required values and types D21",
+      "status": "PASS",
+      "detail": "3465 rows"
+    },
+    {
+      "check": "Required values and types D22",
+      "status": "PASS",
+      "detail": "17456 rows"
+    },
+    {
+      "check": "Required values and types D23",
+      "status": "PASS",
+      "detail": "1800 rows"
+    },
+    {
+      "check": "Required values and types D24",
+      "status": "PASS",
+      "detail": "85 rows"
+    },
+    {
+      "check": "Required values and types D25",
+      "status": "PASS",
+      "detail": "5 rows"
+    },
+    {
+      "check": "Required values and types D26",
+      "status": "PASS",
+      "detail": "15 rows"
+    },
+    {
+      "check": "Required values and types D27",
+      "status": "PASS",
+      "detail": "960 rows"
+    },
+    {
+      "check": "Required values and types D28",
+      "status": "PASS",
+      "detail": "6345 rows"
+    },
+    {
+      "check": "Required values and types D29",
+      "status": "PASS",
+      "detail": "720 rows"
+    },
+    {
+      "check": "Required values and types D30",
+      "status": "PASS",
+      "detail": "540 rows"
+    },
+    {
+      "check": "Required values and types D31",
+      "status": "PASS",
+      "detail": "36 rows"
+    },
+    {
+      "check": "Required values and types E01",
+      "status": "PASS",
+      "detail": "146 rows"
+    },
+    {
+      "check": "Required values and types E02",
+      "status": "PASS",
+      "detail": "110 rows"
+    },
+    {
+      "check": "Required values and types E03",
+      "status": "PASS",
+      "detail": "36 rows"
+    },
+    {
+      "check": "Required values and types E04",
+      "status": "PASS",
+      "detail": "8852 rows"
+    },
+    {
+      "check": "Required values and types E05",
+      "status": "PASS",
+      "detail": "8852 rows"
+    },
+    {
+      "check": "Required values and types E06",
+      "status": "PASS",
+      "detail": "0 rows"
+    },
+    {
+      "check": "Required values and types E07",
+      "status": "PASS",
+      "detail": "510 rows"
+    },
+    {
+      "check": "Required values and types E15",
+      "status": "PASS",
+      "detail": "10 rows"
+    },
+    {
+      "check": "Unique primary keys D01",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D02",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D03",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D04",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D05",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D06",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D07",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D08",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D09",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D10",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D11",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D12",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D13",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D14",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D15",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D16",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D17",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D18",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D19",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D20",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D21",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D22",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D23",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D24",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D25",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D26",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D27",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D28",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D29",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D30",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys D31",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E01",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E02",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E03",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E04",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E05",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E06",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E07",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique primary keys E15",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Foreign keys D01",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D02",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D03",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D04",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D05",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D06",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D07",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D08",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D09",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D10",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D11",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D12",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D13",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D14",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D15",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D16",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D17",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D18",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D19",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D20",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D21",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D22",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D23",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D24",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D25",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D26",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D27",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D28",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D29",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D30",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys D31",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E01",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E02",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E03",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E04",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E05",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E06",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E07",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Foreign keys E15",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Material-location membership D08",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Material-location membership D22",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Material-location membership D15",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Manufacturing material-location membership",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Transfer material-location membership",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Markup validity non-overlap",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Effective-dated markup links & invoice totals",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "IC sales to purchase receipt quantity tie",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "IC purchase prices and revision policy match",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "External purchase fields not applicable",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "All BOM graphs acyclic",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Orders match effective BOM planned quantities and actual cost",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "No negative batch inventory in chronological replay",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Monthly stock quantity and value reconcile to movements",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "GIT cut-off excludes received stock",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "All open shipments represented in GIT snapshot",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Order-based price/usage variance ties to variance records and GL",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "External and internal revenue and landed charges tie to reporting",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Gross profit identity by entity and period",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Actual COGS ties independently to costed outbound movements",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Independent source-reference worksheet rows tie to reporting",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Batch lineage events resolve and conserved input quantities are positive",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Final batch balances tie to independent quantity replay",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Source record manifest row hashes resolve",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "MFR13 balances reconcile to inventory reports",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Evidence links resolve with source hashes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Each adjustment has evidence and matched contribution",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Pure TP P&L allocation nets to zero per sale/revision; stock excluded",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Clean dataset contains no open exceptions",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Forecast lower/base/upper order and as-of timestamp",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "No future actuals",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Production event timestamps agree",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Work-centre activity reconciles by order",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Both phases exercised",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Alternative BOM exercised",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Multi-source material present",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Pricing group coverage",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "All lineage paths resolve",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Group financial bridge reconciles",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "All D dataset sources captured",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Financial report publication before loading",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Duty invoices tie landed duty records",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "No duty normalized",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Unique explicit tax lane scopes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Run snapshot membership hashes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Golden arithmetic G01_markup_only",
+      "status": "PASS",
+      "detail": "300.0"
+    },
+    {
+      "check": "Golden arithmetic G02_cost_first",
+      "status": "PASS",
+      "detail": "30.00"
+    },
+    {
+      "check": "Golden arithmetic G03_mixed_average",
+      "status": "PASS",
+      "detail": "1200"
+    },
+    {
+      "check": "Golden arithmetic G04_usage_price",
+      "status": "PASS",
+      "detail": "600"
+    },
+    {
+      "check": "Golden arithmetic G05_country_profit",
+      "status": "PASS",
+      "detail": "70"
+    },
+    {
+      "check": "Golden arithmetic G06_overlapping_weighted",
+      "status": "PASS",
+      "detail": "2200.0"
+    },
+    {
+      "check": "Golden arithmetic G07_partial_receipt",
+      "status": "PASS",
+      "detail": "30"
+    },
+    {
+      "check": "Golden arithmetic G08_stock_flow",
+      "status": "PASS",
+      "detail": "100"
+    },
+    {
+      "check": "Golden arithmetic G09_gl_tie",
+      "status": "PASS",
+      "detail": "600"
+    },
+    {
+      "check": "Golden arithmetic G10_route_profit_difference",
+      "status": "PASS",
+      "detail": "2810.00"
+    }
+  ],
+  "errors": [],
+  "limitations": "Checks are synthetic dataset integrity checks, not acceptance testing of the proposed application or approval of real accounting methods. G11\u2013G15 require application-level tests."
+}

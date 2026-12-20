@@ -1,0 +1,3659 @@
+{
+  "D01": {
+    "table": "manufacturing_variance",
+    "fields": [
+      {
+        "name": "variance_id",
+        "type": "id",
+        "example": "VAR-001"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "company_code",
+        "type": "id",
+        "example": "C-ID"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "ipc",
+        "type": "id",
+        "example": "SEMI-101"
+      },
+      {
+        "name": "order_id",
+        "type": "fk",
+        "example": "PO-001"
+      },
+      {
+        "name": "variance_type",
+        "type": "enum",
+        "example": "RM_PRICE"
+      },
+      {
+        "name": "account_code",
+        "type": "str",
+        "example": "4010000"
+      },
+      {
+        "name": "amount_local",
+        "type": "money",
+        "example": "300"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "posting_date",
+        "type": "date",
+        "example": "2025-07-31"
+      },
+      {
+        "name": "source_doc_id",
+        "type": "id",
+        "example": "V0001"
+      }
+    ],
+    "primary_key": [
+      "variance_id"
+    ]
+  },
+  "D02": {
+    "table": "gl_variance",
+    "fields": [
+      {
+        "name": "gl_id",
+        "type": "id",
+        "example": "GL-001"
+      },
+      {
+        "name": "company_code",
+        "type": "id",
+        "example": "C-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "account_code",
+        "type": "str",
+        "example": "4010000"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "debit",
+        "type": "money",
+        "example": "300"
+      },
+      {
+        "name": "credit",
+        "type": "money",
+        "example": "0"
+      },
+      {
+        "name": "net_amount",
+        "type": "money",
+        "example": "300"
+      },
+      {
+        "name": "posting_date",
+        "type": "date",
+        "example": "2025-07-31"
+      },
+      {
+        "name": "document_id",
+        "type": "id",
+        "example": "J001"
+      }
+    ],
+    "primary_key": [
+      "gl_id"
+    ]
+  },
+  "D03": {
+    "table": "process_order_component",
+    "fields": [
+      {
+        "name": "order_id",
+        "type": "id",
+        "example": "PO-001"
+      },
+      {
+        "name": "component_line",
+        "type": "int",
+        "example": "10"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "output_ipc",
+        "type": "fk",
+        "example": "SEMI-101"
+      },
+      {
+        "name": "output_batch_id",
+        "type": "id",
+        "example": "B-SEMI-01"
+      },
+      {
+        "name": "planned_output_qty",
+        "type": "qty",
+        "example": "10"
+      },
+      {
+        "name": "actual_output_qty",
+        "type": "qty",
+        "example": "10"
+      },
+      {
+        "name": "output_uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "component_ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "input_batch_id",
+        "type": "id",
+        "example": "B-APR"
+      },
+      {
+        "name": "planned_qty",
+        "type": "qty",
+        "example": "10"
+      },
+      {
+        "name": "actual_qty",
+        "type": "qty",
+        "example": "12"
+      },
+      {
+        "name": "input_uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "standard_unit_cost",
+        "type": "money",
+        "example": "120"
+      },
+      {
+        "name": "actual_unit_cost",
+        "type": "money",
+        "example": "150"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "conversion_cost_order",
+        "type": "money",
+        "example": "300"
+      },
+      {
+        "name": "start_ts",
+        "type": "ts",
+        "example": "2025-07-05T08:00:00Z"
+      },
+      {
+        "name": "finish_ts",
+        "type": "ts",
+        "example": "2025-07-05T12:00:00Z"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "example": "CLOSED"
+      }
+    ],
+    "primary_key": [
+      "order_id",
+      "component_line"
+    ]
+  },
+  "D04": {
+    "table": "purchase_price_history",
+    "fields": [
+      {
+        "name": "po_id",
+        "type": "id",
+        "example": "PUR-01"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "10"
+      },
+      {
+        "name": "receipt_id",
+        "type": "id",
+        "example": "GR-01"
+      },
+      {
+        "name": "buyer_plant",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "seller_partner",
+        "type": "fk",
+        "example": "V-NL"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "order_date",
+        "type": "date",
+        "example": "2025-04-01"
+      },
+      {
+        "name": "receipt_date",
+        "type": "date",
+        "example": "2025-04-20"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "100"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "unit_price",
+        "type": "money",
+        "example": "150"
+      },
+      {
+        "name": "price_unit",
+        "type": "qty",
+        "example": "1"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "incoterm",
+        "type": "enum",
+        "example": "FOB"
+      },
+      {
+        "name": "pricing_group",
+        "type": "str",
+        "example": "05"
+      },
+      {
+        "name": "sales_org",
+        "type": "str",
+        "example": "0373"
+      },
+      {
+        "name": "markup_version_id",
+        "type": "fk",
+        "example": "MV-NL-APR"
+      },
+      {
+        "name": "underlying_cost_per_kg",
+        "type": "money",
+        "example": "100"
+      },
+      {
+        "name": "shipment_id",
+        "type": "id",
+        "example": "SHIP-01"
+      },
+      {
+        "name": "batch_id",
+        "type": "id",
+        "example": "B-APR"
+      }
+    ],
+    "primary_key": [
+      "po_id",
+      "line_no",
+      "receipt_id"
+    ]
+  },
+  "D05": {
+    "table": "cost_estimate_component",
+    "fields": [
+      {
+        "name": "estimate_id",
+        "type": "id",
+        "example": "CE-01"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "1"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "parent_ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "component_ipc",
+        "type": "fk",
+        "example": "SEMI-101"
+      },
+      {
+        "name": "version",
+        "type": "str",
+        "example": "STD-2025-07"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-07-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2025-08-01"
+      },
+      {
+        "name": "cost_type",
+        "type": "enum",
+        "example": "MATERIAL"
+      },
+      {
+        "name": "qty_per_output",
+        "type": "qty",
+        "example": "1"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "unit_cost",
+        "type": "money",
+        "example": "150"
+      },
+      {
+        "name": "amount",
+        "type": "money",
+        "example": "150"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "level",
+        "type": "int",
+        "example": "1"
+      }
+    ],
+    "primary_key": [
+      "estimate_id",
+      "line_no"
+    ]
+  },
+  "D06": {
+    "table": "bom_edge",
+    "fields": [
+      {
+        "name": "bom_id",
+        "type": "id",
+        "example": "BOM-01"
+      },
+      {
+        "name": "revision",
+        "type": "str",
+        "example": "R1"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "10"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "parent_ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "child_ipc",
+        "type": "fk",
+        "example": "SEMI-101"
+      },
+      {
+        "name": "parent_batch_qty",
+        "type": "qty",
+        "example": "1"
+      },
+      {
+        "name": "parent_uom",
+        "type": "uom",
+        "example": "EA"
+      },
+      {
+        "name": "child_qty",
+        "type": "qty",
+        "example": "1"
+      },
+      {
+        "name": "child_uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "yield_fraction",
+        "type": "rate",
+        "example": "1.0"
+      },
+      {
+        "name": "scrap_fraction",
+        "type": "rate",
+        "example": "0"
+      },
+      {
+        "name": "alternative",
+        "type": "str",
+        "example": "A"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "example": "APPROVED"
+      }
+    ],
+    "primary_key": [
+      "bom_id",
+      "revision",
+      "line_no"
+    ]
+  },
+  "D07": {
+    "table": "average_actual_cost",
+    "fields": [
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "acc_per_base_unit",
+        "type": "money",
+        "example": "180"
+      },
+      {
+        "name": "base_uom",
+        "type": "uom",
+        "example": "EA"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "sales_volume",
+        "type": "qty",
+        "example": "80"
+      },
+      {
+        "name": "acc_value",
+        "type": "money",
+        "example": "14400"
+      },
+      {
+        "name": "revision",
+        "type": "str",
+        "example": "FINAL"
+      }
+    ],
+    "primary_key": [
+      "ipc",
+      "plant_id",
+      "period",
+      "revision"
+    ]
+  },
+  "D08": {
+    "table": "stock_on_hand",
+    "fields": [
+      {
+        "name": "snapshot_id",
+        "type": "id",
+        "example": "SOH-001"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "storage_location",
+        "type": "id",
+        "example": "WH01"
+      },
+      {
+        "name": "batch_id",
+        "type": "id",
+        "example": "B-APR"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "as_of",
+        "type": "ts",
+        "example": "2025-07-31T23:59:59Z"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "70"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "value_local",
+        "type": "money",
+        "example": "10500"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "valuation_method",
+        "type": "enum",
+        "example": "MOVING_AVERAGE"
+      },
+      {
+        "name": "valuation_price",
+        "type": "money",
+        "example": "150"
+      },
+      {
+        "name": "owner_entity",
+        "type": "fk",
+        "example": "E-ID"
+      }
+    ],
+    "primary_key": [
+      "snapshot_id",
+      "plant_id",
+      "ipc",
+      "storage_location",
+      "batch_id"
+    ]
+  },
+  "D09": {
+    "table": "goods_in_transit",
+    "fields": [
+      {
+        "name": "shipment_id",
+        "type": "id",
+        "example": "SHIP-02"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "1"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "from_plant",
+        "type": "fk",
+        "example": "P-NL"
+      },
+      {
+        "name": "to_plant",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "ship_date",
+        "type": "date",
+        "example": "2025-07-25"
+      },
+      {
+        "name": "expected_receipt",
+        "type": "date",
+        "example": "2025-08-10"
+      },
+      {
+        "name": "actual_receipt",
+        "type": "date?",
+        "example": "NULL"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "50"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "value_local",
+        "type": "money",
+        "example": "8500"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "ownership_entity",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "example": "IN_TRANSIT"
+      },
+      {
+        "name": "markup_version_id",
+        "type": "fk",
+        "example": "MV-NL-JUL"
+      }
+    ],
+    "primary_key": [
+      "shipment_id",
+      "line_no",
+      "period"
+    ]
+  },
+  "D10": {
+    "table": "mfr13_snapshot",
+    "fields": [
+      {
+        "name": "report_id",
+        "type": "id",
+        "example": "MFR-202507"
+      },
+      {
+        "name": "line_id",
+        "type": "id",
+        "example": "MFR-L1"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "report_metric",
+        "type": "str",
+        "example": "SOH_VALUE"
+      },
+      {
+        "name": "amount",
+        "type": "money",
+        "example": "10500"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "quantity",
+        "type": "qty?",
+        "example": "70"
+      },
+      {
+        "name": "uom",
+        "type": "uom?",
+        "example": "KG"
+      },
+      {
+        "name": "published_at",
+        "type": "ts",
+        "example": "2025-08-02T07:00:00Z"
+      },
+      {
+        "name": "report_version",
+        "type": "str",
+        "example": "FINAL"
+      },
+      {
+        "name": "checksum",
+        "type": "str",
+        "example": "sha256_demo"
+      }
+    ],
+    "primary_key": [
+      "report_id",
+      "line_id"
+    ]
+  },
+  "D11": {
+    "table": "tp_accounting_raw",
+    "fields": [
+      {
+        "name": "extract_id",
+        "type": "id",
+        "example": "ZG-01"
+      },
+      {
+        "name": "source_row_id",
+        "type": "id",
+        "example": "ZROW-01"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "source_payload",
+        "type": "json",
+        "example": "{}"
+      },
+      {
+        "name": "source_schema_version",
+        "type": "str",
+        "example": "UNPROFILED"
+      },
+      {
+        "name": "mapping_status",
+        "type": "enum",
+        "example": "UNMAPPED"
+      },
+      {
+        "name": "source_record_hash",
+        "type": "str",
+        "example": "hash_demo"
+      }
+    ],
+    "primary_key": [
+      "extract_id",
+      "source_row_id"
+    ]
+  },
+  "D12": {
+    "table": "tp_markup_version",
+    "fields": [
+      {
+        "name": "markup_version_id",
+        "type": "id",
+        "example": "MV-NL-APR"
+      },
+      {
+        "name": "seller_entity",
+        "type": "fk",
+        "example": "E-NL"
+      },
+      {
+        "name": "buyer_entity",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "sales_org",
+        "type": "str",
+        "example": "0373"
+      },
+      {
+        "name": "pricing_group",
+        "type": "str",
+        "example": "05"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "previous_markup",
+        "type": "rate",
+        "example": "0.20"
+      },
+      {
+        "name": "current_markup",
+        "type": "rate",
+        "example": "0.50"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-04-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2025-07-01"
+      },
+      {
+        "name": "policy_id",
+        "type": "fk",
+        "example": "POL-1"
+      },
+      {
+        "name": "approval_status",
+        "type": "enum",
+        "example": "APPROVED"
+      },
+      {
+        "name": "approved_by",
+        "type": "id",
+        "example": "FIN-01"
+      },
+      {
+        "name": "approved_at",
+        "type": "ts",
+        "example": "2025-03-25T12:00:00Z"
+      }
+    ],
+    "primary_key": [
+      "markup_version_id"
+    ]
+  },
+  "D13": {
+    "table": "intercompany_bill_line",
+    "fields": [
+      {
+        "name": "billing_id",
+        "type": "id",
+        "example": "IC-001"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "10"
+      },
+      {
+        "name": "seller_entity",
+        "type": "fk",
+        "example": "E-NL"
+      },
+      {
+        "name": "buyer_entity",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "seller_plant",
+        "type": "fk",
+        "example": "P-NL"
+      },
+      {
+        "name": "buyer_plant",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "100"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "unit_price",
+        "type": "money",
+        "example": "150"
+      },
+      {
+        "name": "price_unit",
+        "type": "qty",
+        "example": "1"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "net_value",
+        "type": "money",
+        "example": "15000"
+      },
+      {
+        "name": "markup_version_id",
+        "type": "fk",
+        "example": "MV-NL-APR"
+      },
+      {
+        "name": "pricing_group",
+        "type": "str",
+        "example": "05"
+      },
+      {
+        "name": "sales_org",
+        "type": "str",
+        "example": "0373"
+      },
+      {
+        "name": "duty_amount",
+        "type": "money",
+        "example": "0"
+      },
+      {
+        "name": "billing_date",
+        "type": "date",
+        "example": "2025-04-20"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-04"
+      },
+      {
+        "name": "shipment_id",
+        "type": "fk",
+        "example": "SHIP-01"
+      },
+      {
+        "name": "po_id",
+        "type": "fk",
+        "example": "PUR-01"
+      }
+    ],
+    "primary_key": [
+      "billing_id",
+      "line_no"
+    ]
+  },
+  "D14": {
+    "table": "product_flow_evidence",
+    "fields": [
+      {
+        "name": "flow_id",
+        "type": "id",
+        "example": "FLOW-001"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "root_rm_ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "semi_ipc",
+        "type": "fk",
+        "example": "SEMI-101"
+      },
+      {
+        "name": "fg_ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "origin_plant",
+        "type": "fk",
+        "example": "P-NL"
+      },
+      {
+        "name": "production_plant",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "destination_entity",
+        "type": "fk",
+        "example": "E-TH"
+      },
+      {
+        "name": "input_qty_kg",
+        "type": "qty",
+        "example": "10"
+      },
+      {
+        "name": "output_qty",
+        "type": "qty",
+        "example": "10"
+      },
+      {
+        "name": "output_uom",
+        "type": "uom",
+        "example": "EA"
+      },
+      {
+        "name": "order_id",
+        "type": "fk",
+        "example": "PO-001"
+      },
+      {
+        "name": "billing_id",
+        "type": "fk",
+        "example": "IC-002"
+      },
+      {
+        "name": "path_id",
+        "type": "id",
+        "example": "PATH-01"
+      },
+      {
+        "name": "evidence_type",
+        "type": "enum",
+        "example": "ACTUAL"
+      },
+      {
+        "name": "coverage_fraction",
+        "type": "rate",
+        "example": "1"
+      }
+    ],
+    "primary_key": [
+      "flow_id"
+    ]
+  },
+  "D15": {
+    "table": "material_plant_master",
+    "fields": [
+      {
+        "name": "ipc",
+        "type": "id",
+        "example": "RM-1042"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "material_description",
+        "type": "str",
+        "example": "Demo aroma ingredient"
+      },
+      {
+        "name": "material_type",
+        "type": "enum",
+        "example": "RM"
+      },
+      {
+        "name": "base_uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "kg_per_base",
+        "type": "qty",
+        "example": "1"
+      },
+      {
+        "name": "valuation_class",
+        "type": "str",
+        "example": "3000"
+      },
+      {
+        "name": "price_control",
+        "type": "enum",
+        "example": "V"
+      },
+      {
+        "name": "batch_managed",
+        "type": "bool",
+        "example": "true"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "active",
+        "type": "bool",
+        "example": "true"
+      }
+    ],
+    "primary_key": [
+      "ipc",
+      "plant_id",
+      "valid_from"
+    ]
+  },
+  "D16": {
+    "table": "organization_master",
+    "fields": [
+      {
+        "name": "entity_id",
+        "type": "id",
+        "example": "E-ID"
+      },
+      {
+        "name": "company_code",
+        "type": "id",
+        "example": "C-ID"
+      },
+      {
+        "name": "plant_id",
+        "type": "id",
+        "example": "P-ID"
+      },
+      {
+        "name": "sales_org",
+        "type": "str",
+        "example": "ID-DEMO"
+      },
+      {
+        "name": "country",
+        "type": "str",
+        "example": "ID"
+      },
+      {
+        "name": "functional_currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "valuation_area",
+        "type": "str",
+        "example": "VA-ID"
+      },
+      {
+        "name": "entity_role",
+        "type": "enum",
+        "example": "MANUFACTURER"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      }
+    ],
+    "primary_key": [
+      "entity_id",
+      "plant_id",
+      "sales_org"
+    ]
+  },
+  "D17": {
+    "table": "partner_master",
+    "fields": [
+      {
+        "name": "partner_id",
+        "type": "id",
+        "example": "V-NL"
+      },
+      {
+        "name": "partner_role",
+        "type": "enum",
+        "example": "VENDOR"
+      },
+      {
+        "name": "entity_id",
+        "type": "fk?",
+        "example": "E-NL"
+      },
+      {
+        "name": "intercompany",
+        "type": "bool",
+        "example": "true"
+      },
+      {
+        "name": "country",
+        "type": "str",
+        "example": "NL"
+      },
+      {
+        "name": "erp_system",
+        "type": "str",
+        "example": "SAP-DEMO"
+      },
+      {
+        "name": "source_partner_code",
+        "type": "str",
+        "example": "VN001"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      }
+    ],
+    "primary_key": [
+      "partner_id",
+      "valid_from"
+    ]
+  },
+  "D18": {
+    "table": "fx_rate",
+    "fields": [
+      {
+        "name": "from_currency",
+        "type": "ccy",
+        "example": "IDR"
+      },
+      {
+        "name": "to_currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "rate_type",
+        "type": "enum",
+        "example": "MONTH_AVG"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "valid_date",
+        "type": "date",
+        "example": "2025-07-31"
+      },
+      {
+        "name": "rate",
+        "type": "dec",
+        "example": "0.000061"
+      },
+      {
+        "name": "source_version",
+        "type": "str",
+        "example": "DEMO-1"
+      },
+      {
+        "name": "is_approved",
+        "type": "bool",
+        "example": "true"
+      }
+    ],
+    "primary_key": [
+      "from_currency",
+      "to_currency",
+      "rate_type",
+      "valid_date",
+      "source_version"
+    ]
+  },
+  "D19": {
+    "table": "baseline_price",
+    "fields": [
+      {
+        "name": "baseline_id",
+        "type": "id",
+        "example": "BP-01"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "seller_entity",
+        "type": "fk",
+        "example": "E-NL"
+      },
+      {
+        "name": "buyer_entity",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "window_start",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "window_end",
+        "type": "date",
+        "example": "2025-03-31"
+      },
+      {
+        "name": "weighted_price_per_kg",
+        "type": "money",
+        "example": "120"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "total_qty_kg",
+        "type": "qty",
+        "example": "50"
+      },
+      {
+        "name": "method",
+        "type": "str",
+        "example": "QTY_WEIGHTED"
+      },
+      {
+        "name": "approved",
+        "type": "bool",
+        "example": "true"
+      },
+      {
+        "name": "source_line_count",
+        "type": "int",
+        "example": "1"
+      }
+    ],
+    "primary_key": [
+      "baseline_id"
+    ]
+  },
+  "D20": {
+    "table": "sales_billing_line",
+    "fields": [
+      {
+        "name": "billing_id",
+        "type": "id",
+        "example": "SALE-01"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "1"
+      },
+      {
+        "name": "entity_id",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "fg_ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "batch_id",
+        "type": "id",
+        "example": "B-FG-01"
+      },
+      {
+        "name": "customer_id",
+        "type": "fk",
+        "example": "CUST-EXT"
+      },
+      {
+        "name": "destination_country",
+        "type": "str",
+        "example": "ID"
+      },
+      {
+        "name": "is_intercompany",
+        "type": "bool",
+        "example": "false"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "10"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "EA"
+      },
+      {
+        "name": "net_revenue",
+        "type": "money",
+        "example": "2000"
+      },
+      {
+        "name": "standard_cogs",
+        "type": "money",
+        "example": "1800"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "billing_date",
+        "type": "date",
+        "example": "2025-07-15"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "order_id",
+        "type": "fk",
+        "example": "PO-001"
+      }
+    ],
+    "primary_key": [
+      "billing_id",
+      "line_no"
+    ]
+  },
+  "D21": {
+    "table": "landed_cost_line",
+    "fields": [
+      {
+        "name": "charge_id",
+        "type": "id",
+        "example": "CH-01"
+      },
+      {
+        "name": "shipment_id",
+        "type": "fk",
+        "example": "SHIP-01"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "lane_id",
+        "type": "fk",
+        "example": "LANE-NL-ID"
+      },
+      {
+        "name": "hs_code",
+        "type": "str",
+        "example": "DEMO-HS"
+      },
+      {
+        "name": "charge_type",
+        "type": "enum",
+        "example": "DUTY"
+      },
+      {
+        "name": "taxable_value",
+        "type": "money",
+        "example": "15000"
+      },
+      {
+        "name": "rate",
+        "type": "rate",
+        "example": "0.02"
+      },
+      {
+        "name": "amount",
+        "type": "money",
+        "example": "300"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "bearing_entity",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-04"
+      },
+      {
+        "name": "extra_tp_duty",
+        "type": "money",
+        "example": "60"
+      },
+      {
+        "name": "normalization_eligible",
+        "type": "bool",
+        "example": "false"
+      }
+    ],
+    "primary_key": [
+      "charge_id"
+    ]
+  },
+  "D22": {
+    "table": "inventory_movement",
+    "fields": [
+      {
+        "name": "movement_id",
+        "type": "id",
+        "example": "MOV-01"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "1"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "batch_id",
+        "type": "id",
+        "example": "B-APR"
+      },
+      {
+        "name": "movement_type",
+        "type": "enum",
+        "example": "RECEIPT"
+      },
+      {
+        "name": "signed_qty",
+        "type": "qty",
+        "example": "100"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "signed_value",
+        "type": "money",
+        "example": "15000"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "event_ts",
+        "type": "ts",
+        "example": "2025-04-20T12:00:00Z"
+      },
+      {
+        "name": "posting_date",
+        "type": "date",
+        "example": "2025-04-20"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-04"
+      },
+      {
+        "name": "receipt_id",
+        "type": "fk",
+        "example": "GR-01"
+      },
+      {
+        "name": "order_id",
+        "type": "fk?",
+        "example": "NULL"
+      },
+      {
+        "name": "shipment_id",
+        "type": "fk",
+        "example": "SHIP-01"
+      },
+      {
+        "name": "reversal_of",
+        "type": "id?",
+        "example": "NULL"
+      },
+      {
+        "name": "markup_version_id",
+        "type": "fk",
+        "example": "MV-NL-APR"
+      }
+    ],
+    "primary_key": [
+      "movement_id",
+      "line_no"
+    ]
+  },
+  "D23": {
+    "table": "financial_reporting",
+    "fields": [
+      {
+        "name": "entity_id",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "line_code",
+        "type": "enum",
+        "example": "GROSS_PROFIT"
+      },
+      {
+        "name": "amount_local",
+        "type": "money",
+        "example": "200"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "report_version",
+        "type": "str",
+        "example": "FINAL"
+      },
+      {
+        "name": "consolidation_scope",
+        "type": "str",
+        "example": "LEGAL_ENTITY"
+      },
+      {
+        "name": "published_at",
+        "type": "ts",
+        "example": "2025-08-03T10:00:00Z"
+      }
+    ],
+    "primary_key": [
+      "entity_id",
+      "period",
+      "line_code",
+      "report_version",
+      "consolidation_scope"
+    ]
+  },
+  "D24": {
+    "table": "policy_clause",
+    "fields": [
+      {
+        "name": "policy_id",
+        "type": "id",
+        "example": "POL-1"
+      },
+      {
+        "name": "clause_id",
+        "type": "id",
+        "example": "CL-1"
+      },
+      {
+        "name": "doc_version",
+        "type": "str",
+        "example": "V1"
+      },
+      {
+        "name": "entity_pair",
+        "type": "str",
+        "example": "E-NL:E-ID"
+      },
+      {
+        "name": "rule_type",
+        "type": "enum",
+        "example": "MARKUP"
+      },
+      {
+        "name": "effective_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "effective_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "clause_text",
+        "type": "str",
+        "example": "Illustrative markup 20%"
+      },
+      {
+        "name": "document_uri",
+        "type": "str",
+        "example": "demo://policy/POL-1"
+      },
+      {
+        "name": "approval_status",
+        "type": "enum",
+        "example": "APPROVED"
+      },
+      {
+        "name": "access_scope",
+        "type": "str",
+        "example": "FINANCE_TAX"
+      },
+      {
+        "name": "content_hash",
+        "type": "str",
+        "example": "sha256_demo"
+      }
+    ],
+    "primary_key": [
+      "policy_id",
+      "clause_id",
+      "doc_version"
+    ]
+  },
+  "D25": {
+    "table": "entity_margin_policy",
+    "fields": [
+      {
+        "name": "margin_policy_id",
+        "type": "id",
+        "example": "MP-ID-1"
+      },
+      {
+        "name": "entity_id",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "scope",
+        "type": "str",
+        "example": "FG-DEMO"
+      },
+      {
+        "name": "fixed_margin",
+        "type": "rate",
+        "example": "0.074"
+      },
+      {
+        "name": "margin_base",
+        "type": "enum",
+        "example": "NET_SALES"
+      },
+      {
+        "name": "allocation_method",
+        "type": "str",
+        "example": "APPROVED_DESTINATION"
+      },
+      {
+        "name": "counterparty_entity",
+        "type": "fk",
+        "example": "E-NL"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "approval_status",
+        "type": "enum",
+        "example": "DRAFT"
+      }
+    ],
+    "primary_key": [
+      "margin_policy_id"
+    ]
+  },
+  "D26": {
+    "table": "tax_tariff_assumption",
+    "fields": [
+      {
+        "name": "assumption_id",
+        "type": "id",
+        "example": "TAX-01"
+      },
+      {
+        "name": "jurisdiction",
+        "type": "str",
+        "example": "ID"
+      },
+      {
+        "name": "tax_type",
+        "type": "enum",
+        "example": "CORPORATE"
+      },
+      {
+        "name": "rate",
+        "type": "rate",
+        "example": "0.17"
+      },
+      {
+        "name": "hs_code",
+        "type": "str?",
+        "example": "NULL"
+      },
+      {
+        "name": "origin_country",
+        "type": "str?",
+        "example": "NULL"
+      },
+      {
+        "name": "destination_country",
+        "type": "str?",
+        "example": "NULL"
+      },
+      {
+        "name": "effective_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "effective_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "basis",
+        "type": "str",
+        "example": "POSITIVE_TAXABLE_PROFIT"
+      },
+      {
+        "name": "source_uri",
+        "type": "str",
+        "example": "demo://tax"
+      },
+      {
+        "name": "approval_status",
+        "type": "enum",
+        "example": "DRAFT"
+      },
+      {
+        "name": "lane_id",
+        "type": "fk?",
+        "example": "DEMO-LANE-NL1-ID1"
+      }
+    ],
+    "primary_key": [
+      "assumption_id"
+    ]
+  },
+  "D27": {
+    "table": "demand_plan",
+    "fields": [
+      {
+        "name": "plan_id",
+        "type": "id",
+        "example": "PLAN-01"
+      },
+      {
+        "name": "version",
+        "type": "str",
+        "example": "BASE"
+      },
+      {
+        "name": "fg_ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "destination_country",
+        "type": "str",
+        "example": "ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-08"
+      },
+      {
+        "name": "forecast_qty",
+        "type": "qty",
+        "example": "1000"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "EA"
+      },
+      {
+        "name": "low_qty",
+        "type": "qty",
+        "example": "800"
+      },
+      {
+        "name": "high_qty",
+        "type": "qty",
+        "example": "1200"
+      },
+      {
+        "name": "created_at",
+        "type": "ts",
+        "example": "2025-07-31T10:00:00Z"
+      },
+      {
+        "name": "scenario_id",
+        "type": "id",
+        "example": "BASE"
+      }
+    ],
+    "primary_key": [
+      "plan_id",
+      "version",
+      "fg_ipc",
+      "destination_country",
+      "period"
+    ]
+  },
+  "D28": {
+    "table": "supply_constraint",
+    "fields": [
+      {
+        "name": "constraint_id",
+        "type": "id",
+        "example": "SC-1"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "lane_id",
+        "type": "fk?",
+        "example": "LANE-NL-ID"
+      },
+      {
+        "name": "from_plant",
+        "type": "fk?",
+        "example": "P-NL"
+      },
+      {
+        "name": "to_plant",
+        "type": "fk?",
+        "example": "P-ID"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-08"
+      },
+      {
+        "name": "capacity_qty",
+        "type": "qty",
+        "example": "1000"
+      },
+      {
+        "name": "capacity_uom",
+        "type": "uom",
+        "example": "EA"
+      },
+      {
+        "name": "lead_days",
+        "type": "int",
+        "example": "20"
+      },
+      {
+        "name": "cost_per_unit",
+        "type": "money",
+        "example": "7"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "service_fraction",
+        "type": "rate",
+        "example": "0.98"
+      },
+      {
+        "name": "qualified",
+        "type": "bool",
+        "example": "true"
+      },
+      {
+        "name": "compliance_status",
+        "type": "enum",
+        "example": "PENDING"
+      },
+      {
+        "name": "min_order_qty",
+        "type": "qty",
+        "example": "0"
+      }
+    ],
+    "primary_key": [
+      "constraint_id"
+    ]
+  },
+  "D29": {
+    "table": "finance_parallel_result",
+    "fields": [
+      {
+        "name": "reference_id",
+        "type": "id",
+        "example": "REF-01"
+      },
+      {
+        "name": "entity_id",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "component",
+        "type": "enum",
+        "example": "VARIANCE"
+      },
+      {
+        "name": "ipc",
+        "type": "fk?",
+        "example": "RM-1042"
+      },
+      {
+        "name": "method",
+        "type": "str",
+        "example": "LEGACY"
+      },
+      {
+        "name": "amount",
+        "type": "money",
+        "example": "300"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "workbook_version",
+        "type": "str",
+        "example": "DEMO-1"
+      },
+      {
+        "name": "cell_ref",
+        "type": "str",
+        "example": "Sheet1!B2"
+      },
+      {
+        "name": "approval_status",
+        "type": "enum",
+        "example": "APPROVED"
+      }
+    ],
+    "primary_key": [
+      "reference_id"
+    ]
+  },
+  "D30": {
+    "table": "close_calendar",
+    "fields": [
+      {
+        "name": "calendar_id",
+        "type": "id",
+        "example": "CAL-ID"
+      },
+      {
+        "name": "entity_id",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "milestone",
+        "type": "enum",
+        "example": "MFR13_READY"
+      },
+      {
+        "name": "working_day_label",
+        "type": "str",
+        "example": "WD1-02"
+      },
+      {
+        "name": "due_at",
+        "type": "ts",
+        "example": "2025-08-02T10:00:00Z"
+      },
+      {
+        "name": "timezone",
+        "type": "str",
+        "example": "Asia/Jakarta"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "example": "PLANNED"
+      }
+    ],
+    "primary_key": [
+      "calendar_id",
+      "entity_id",
+      "period",
+      "milestone"
+    ]
+  },
+  "D31": {
+    "table": "audit_event",
+    "fields": [
+      {
+        "name": "audit_id",
+        "type": "id",
+        "example": "AUD-1"
+      },
+      {
+        "name": "run_id",
+        "type": "id",
+        "example": "RUN-01"
+      },
+      {
+        "name": "object_type",
+        "type": "enum",
+        "example": "RULE_RUN"
+      },
+      {
+        "name": "object_id",
+        "type": "id",
+        "example": "RES-01"
+      },
+      {
+        "name": "action",
+        "type": "enum",
+        "example": "CREATED"
+      },
+      {
+        "name": "actor_id",
+        "type": "id",
+        "example": "FIN-01"
+      },
+      {
+        "name": "actor_role",
+        "type": "enum",
+        "example": "FINANCE"
+      },
+      {
+        "name": "event_ts",
+        "type": "ts",
+        "example": "2025-08-02T12:00:00Z"
+      },
+      {
+        "name": "rule_version",
+        "type": "str",
+        "example": "R12-V1"
+      },
+      {
+        "name": "decision",
+        "type": "enum",
+        "example": "PENDING"
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "example": "Demo run"
+      },
+      {
+        "name": "payload_hash",
+        "type": "str",
+        "example": "hash_demo"
+      },
+      {
+        "name": "input_snapshot_id",
+        "type": "id",
+        "example": "SNAP-01"
+      }
+    ],
+    "primary_key": [
+      "audit_id"
+    ]
+  },
+  "E01": {
+    "table": "erp_identity_mapping",
+    "fields": [
+      {
+        "name": "mapping_id",
+        "type": "id",
+        "example": "MAP-1"
+      },
+      {
+        "name": "source_system",
+        "type": "str",
+        "example": "SAP-DEMO"
+      },
+      {
+        "name": "source_object",
+        "type": "str",
+        "example": "MAT"
+      },
+      {
+        "name": "source_key",
+        "type": "str",
+        "example": "1042"
+      },
+      {
+        "name": "canonical_id",
+        "type": "id",
+        "example": "RM-1042"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "match_method",
+        "type": "enum",
+        "example": "EXACT"
+      },
+      {
+        "name": "confidence",
+        "type": "rate",
+        "example": "1"
+      },
+      {
+        "name": "approval_status",
+        "type": "enum",
+        "example": "APPROVED"
+      }
+    ],
+    "primary_key": [
+      "mapping_id"
+    ]
+  },
+  "E02": {
+    "table": "uom_conversion",
+    "fields": [
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "RM-1042"
+      },
+      {
+        "name": "from_uom",
+        "type": "uom",
+        "example": "G"
+      },
+      {
+        "name": "to_uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "factor",
+        "type": "dec",
+        "example": "0.001"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "proof",
+        "type": "str",
+        "example": "DEMO_MASTER"
+      }
+    ],
+    "primary_key": [
+      "ipc",
+      "from_uom",
+      "to_uom",
+      "valid_from"
+    ]
+  },
+  "E03": {
+    "table": "run_manifest",
+    "fields": [
+      {
+        "name": "run_id",
+        "type": "id",
+        "example": "RUN-01"
+      },
+      {
+        "name": "state",
+        "type": "enum",
+        "example": "STATE2"
+      },
+      {
+        "name": "scope_id",
+        "type": "id",
+        "example": "ID-PILOT"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "as_of",
+        "type": "ts",
+        "example": "2025-08-02T12:00:00Z"
+      },
+      {
+        "name": "run_type",
+        "type": "enum",
+        "example": "FINAL"
+      },
+      {
+        "name": "input_snapshot_id",
+        "type": "id",
+        "example": "SNAP-01"
+      },
+      {
+        "name": "policy_version",
+        "type": "str",
+        "example": "V1"
+      },
+      {
+        "name": "code_version",
+        "type": "str",
+        "example": "git-demo"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "example": "REVIEW"
+      },
+      {
+        "name": "input_hash",
+        "type": "str",
+        "example": "sha256_demo"
+      },
+      {
+        "name": "started_at",
+        "type": "ts",
+        "example": "2025-08-02T12:01:00Z"
+      },
+      {
+        "name": "finished_at",
+        "type": "ts?",
+        "example": "NULL"
+      }
+    ],
+    "primary_key": [
+      "run_id"
+    ]
+  },
+  "E04": {
+    "table": "normalization_ledger",
+    "fields": [
+      {
+        "name": "adjustment_id",
+        "type": "id",
+        "example": "ADJ-1"
+      },
+      {
+        "name": "run_id",
+        "type": "fk",
+        "example": "RUN-01"
+      },
+      {
+        "name": "entity_id",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "component",
+        "type": "enum",
+        "example": "COGS"
+      },
+      {
+        "name": "source_event_id",
+        "type": "id",
+        "example": "MOV-01"
+      },
+      {
+        "name": "revision_id",
+        "type": "fk",
+        "example": "MV-NL-APR"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "FG-201"
+      },
+      {
+        "name": "amount_local",
+        "type": "money",
+        "example": "900"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "amount_group",
+        "type": "money",
+        "example": "900"
+      },
+      {
+        "name": "direction",
+        "type": "enum",
+        "example": "ADD_BACK"
+      },
+      {
+        "name": "measure_basis",
+        "type": "enum",
+        "example": "PL_FLOW"
+      },
+      {
+        "name": "recognition_stage",
+        "type": "enum",
+        "example": "SOLD"
+      },
+      {
+        "name": "method_id",
+        "type": "str",
+        "example": "LEGACY-P2"
+      },
+      {
+        "name": "confidence_status",
+        "type": "enum",
+        "example": "REVIEW"
+      },
+      {
+        "name": "rule_version",
+        "type": "str",
+        "example": "R11-V1"
+      },
+      {
+        "name": "lineage_id",
+        "type": "id",
+        "example": "LIN-1"
+      }
+    ],
+    "primary_key": [
+      "adjustment_id"
+    ]
+  },
+  "E05": {
+    "table": "lineage_evidence",
+    "fields": [
+      {
+        "name": "lineage_id",
+        "type": "id",
+        "example": "LIN-1"
+      },
+      {
+        "name": "result_id",
+        "type": "id",
+        "example": "ADJ-1"
+      },
+      {
+        "name": "dataset_id",
+        "type": "id",
+        "example": "D22"
+      },
+      {
+        "name": "source_row_key",
+        "type": "str",
+        "example": "MOV-01:1"
+      },
+      {
+        "name": "role",
+        "type": "enum",
+        "example": "INPUT"
+      },
+      {
+        "name": "path_id",
+        "type": "id",
+        "example": "PATH-01"
+      },
+      {
+        "name": "quantity_share",
+        "type": "rate",
+        "example": "0.3"
+      },
+      {
+        "name": "contribution",
+        "type": "money",
+        "example": "900"
+      },
+      {
+        "name": "rule_id",
+        "type": "str",
+        "example": "R11"
+      },
+      {
+        "name": "source_hash",
+        "type": "str",
+        "example": "sha256_demo"
+      }
+    ],
+    "primary_key": [
+      "lineage_id"
+    ]
+  },
+  "E06": {
+    "table": "review_exception",
+    "fields": [
+      {
+        "name": "exception_id",
+        "type": "id",
+        "example": "EX-01"
+      },
+      {
+        "name": "run_id",
+        "type": "fk",
+        "example": "RUN-01"
+      },
+      {
+        "name": "object_type",
+        "type": "str",
+        "example": "MARKUP"
+      },
+      {
+        "name": "object_id",
+        "type": "id",
+        "example": "MV-NL-APR"
+      },
+      {
+        "name": "code",
+        "type": "str",
+        "example": "MISSING_HISTORY"
+      },
+      {
+        "name": "severity",
+        "type": "enum",
+        "example": "BLOCK"
+      },
+      {
+        "name": "owner_role",
+        "type": "enum",
+        "example": "FINANCE"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "example": "OPEN"
+      },
+      {
+        "name": "message",
+        "type": "str",
+        "example": "Missing prior markup"
+      },
+      {
+        "name": "created_at",
+        "type": "ts",
+        "example": "2025-08-02T12:05:00Z"
+      },
+      {
+        "name": "resolution",
+        "type": "str?",
+        "example": "NULL"
+      },
+      {
+        "name": "resolved_by",
+        "type": "id?",
+        "example": "NULL"
+      }
+    ],
+    "primary_key": [
+      "exception_id"
+    ]
+  },
+  "E07": {
+    "table": "phase_decision",
+    "fields": [
+      {
+        "name": "phase_id",
+        "type": "id",
+        "example": "PH-ID-1"
+      },
+      {
+        "name": "entity_id",
+        "type": "fk",
+        "example": "E-ID"
+      },
+      {
+        "name": "scope_ipc",
+        "type": "id",
+        "example": "RM-1042"
+      },
+      {
+        "name": "revision_id",
+        "type": "fk",
+        "example": "MV-NL-APR"
+      },
+      {
+        "name": "month",
+        "type": "month",
+        "example": "2025-07"
+      },
+      {
+        "name": "recommended_phase",
+        "type": "enum",
+        "example": "P1"
+      },
+      {
+        "name": "approved_phase",
+        "type": "enum?",
+        "example": "NULL"
+      },
+      {
+        "name": "old_stock_share",
+        "type": "rate",
+        "example": "0.25"
+      },
+      {
+        "name": "turnover_days",
+        "type": "dec",
+        "example": "65"
+      },
+      {
+        "name": "confidence",
+        "type": "rate",
+        "example": "0.8"
+      },
+      {
+        "name": "rules_version",
+        "type": "str",
+        "example": "R13-V1"
+      },
+      {
+        "name": "reason",
+        "type": "str",
+        "example": "Old lots remain"
+      },
+      {
+        "name": "approved_by",
+        "type": "id?",
+        "example": "NULL"
+      }
+    ],
+    "primary_key": [
+      "phase_id"
+    ]
+  },
+  "E15": {
+    "table": "route_lane",
+    "fields": [
+      {
+        "name": "lane_id",
+        "type": "id",
+        "example": "LANE-NL-ID"
+      },
+      {
+        "name": "from_plant",
+        "type": "fk",
+        "example": "P-NL"
+      },
+      {
+        "name": "to_plant",
+        "type": "fk",
+        "example": "P-ID"
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "example": "SEA"
+      },
+      {
+        "name": "lead_days",
+        "type": "int",
+        "example": "30"
+      },
+      {
+        "name": "max_qty_per_period",
+        "type": "qty",
+        "example": "10000"
+      },
+      {
+        "name": "uom",
+        "type": "uom",
+        "example": "KG"
+      },
+      {
+        "name": "freight_per_kg",
+        "type": "money",
+        "example": "2"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "qualification_status",
+        "type": "enum",
+        "example": "APPROVED"
+      },
+      {
+        "name": "valid_from",
+        "type": "date",
+        "example": "2025-01-01"
+      },
+      {
+        "name": "valid_to",
+        "type": "date",
+        "example": "2026-01-01"
+      },
+      {
+        "name": "tax_review_status",
+        "type": "enum",
+        "example": "PENDING"
+      }
+    ],
+    "primary_key": [
+      "lane_id"
+    ]
+  },
+  "X_batch_lineage": {
+    "table": "batch_lineage",
+    "primary_key": [
+      "parent_batch_id",
+      "child_batch_id",
+      "source_event_id"
+    ],
+    "fields": [
+      {
+        "name": "parent_batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0000002",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "child_batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0000001",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "input_qty_kg",
+        "type": "qty",
+        "example": "239.00000000"
+      },
+      {
+        "name": "source_event_id",
+        "type": "str",
+        "example": "DEMO-MOV-0000002"
+      },
+      {
+        "name": "relationship",
+        "type": "str",
+        "example": "INTERCOMPANY"
+      }
+    ]
+  },
+  "X_batch_master": {
+    "table": "batch_master",
+    "primary_key": [
+      "batch_id"
+    ],
+    "fields": [
+      {
+        "name": "batch_id",
+        "type": "str",
+        "example": "DEMO-B-0000001"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "DEMO-RM-001",
+        "references": "D15.ipc"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "DEMO-P-NL1",
+        "references": "D16.plant_id"
+      },
+      {
+        "name": "unit_cost",
+        "type": "money",
+        "example": "100.00000000"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "production_order_id",
+        "type": "fk?",
+        "example": "DEMO-ORD-0000001",
+        "references": "D03.order_id",
+        "nullable_reason": "Structurally inapplicable for this event type (see README)."
+      },
+      {
+        "name": "ending_qty_kg",
+        "type": "qty",
+        "example": "0.00000000"
+      },
+      {
+        "name": "group_unit_cost",
+        "type": "money",
+        "example": "100.00000000"
+      }
+    ]
+  },
+  "X_batch_rm_genealogy": {
+    "table": "batch_rm_genealogy",
+    "primary_key": [
+      "batch_id",
+      "root_rm_ipc",
+      "origin_plant"
+    ],
+    "fields": [
+      {
+        "name": "batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0000001",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "root_rm_ipc",
+        "type": "fk",
+        "example": "DEMO-RM-001",
+        "references": "D15.ipc"
+      },
+      {
+        "name": "origin_plant",
+        "type": "fk",
+        "example": "DEMO-P-NL1",
+        "references": "D16.plant_id"
+      },
+      {
+        "name": "root_qty_per_kg",
+        "type": "qty",
+        "example": "1.00000000"
+      }
+    ]
+  },
+  "X_batch_tp_cost_slice": {
+    "table": "batch_tp_cost_slice",
+    "primary_key": [
+      "batch_id",
+      "markup_version_id"
+    ],
+    "fields": [
+      {
+        "name": "batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0002952",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "markup_version_id",
+        "type": "fk",
+        "example": "DEMO-MV-0000002",
+        "references": "D12.markup_version_id"
+      },
+      {
+        "name": "tp_uplift_per_kg",
+        "type": "money",
+        "example": "10.00000000"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      }
+    ]
+  },
+  "X_movement_cost_basis": {
+    "table": "movement_cost_basis",
+    "primary_key": [
+      "movement_id"
+    ],
+    "fields": [
+      {
+        "name": "movement_id",
+        "type": "fk",
+        "example": "DEMO-MOV-0000001",
+        "references": "D22.movement_id"
+      },
+      {
+        "name": "batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0000001",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "unit_cost",
+        "type": "money",
+        "example": "100.00000000"
+      },
+      {
+        "name": "source_order_id",
+        "type": "fk?",
+        "example": "DEMO-ORD-0000001",
+        "references": "D03.order_id",
+        "nullable_reason": "Structurally inapplicable for this event type (see README)."
+      }
+    ]
+  },
+  "X_production_output": {
+    "table": "production_output",
+    "primary_key": [
+      "order_id",
+      "output_line"
+    ],
+    "fields": [
+      {
+        "name": "order_id",
+        "type": "fk",
+        "example": "DEMO-ORD-0000001",
+        "references": "D03.order_id"
+      },
+      {
+        "name": "output_line",
+        "type": "int",
+        "example": "1"
+      },
+      {
+        "name": "batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0000013",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "DEMO-SEMI-001",
+        "references": "D15.ipc"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "120.00000000"
+      },
+      {
+        "name": "uom",
+        "type": "str",
+        "example": "KG"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "DEMO-P-ID1",
+        "references": "D16.plant_id"
+      },
+      {
+        "name": "event_ts",
+        "type": "ts",
+        "example": "2023-01-08T18:00:00Z"
+      },
+      {
+        "name": "allocation_fraction",
+        "type": "rate",
+        "example": "1.00000000"
+      },
+      {
+        "name": "actual_unit_cost",
+        "type": "money",
+        "example": "120.79500000"
+      },
+      {
+        "name": "bom_revision",
+        "type": "str",
+        "example": "R1"
+      },
+      {
+        "name": "bom_alternative",
+        "type": "str",
+        "example": "A"
+      }
+    ]
+  },
+  "X_sales_actual_cost": {
+    "table": "sales_actual_cost",
+    "primary_key": [
+      "billing_id",
+      "line_no"
+    ],
+    "fields": [
+      {
+        "name": "billing_id",
+        "type": "fk",
+        "example": "DEMO-SALE-0000001",
+        "references": "D13.billing_id or D20.billing_id"
+      },
+      {
+        "name": "line_no",
+        "type": "int",
+        "example": "1"
+      },
+      {
+        "name": "batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0000017",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "quantity_kg",
+        "type": "qty",
+        "example": "108.00000000"
+      },
+      {
+        "name": "actual_cogs",
+        "type": "money",
+        "example": "15501.24000000"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "movement_id",
+        "type": "fk",
+        "example": "DEMO-MOV-0000034",
+        "references": "D22.movement_id"
+      }
+    ]
+  },
+  "X_source_record_manifest": {
+    "table": "source_record_manifest",
+    "primary_key": [
+      "dataset_id",
+      "canonical_row_number"
+    ],
+    "fields": [
+      {
+        "name": "dataset_id",
+        "type": "str",
+        "example": "D01"
+      },
+      {
+        "name": "source_system",
+        "type": "str",
+        "example": "SYNTHETIC-DEMO"
+      },
+      {
+        "name": "source_file_id",
+        "type": "str",
+        "example": "D01_2023-01"
+      },
+      {
+        "name": "source_record_id",
+        "type": "str",
+        "example": "D01:0000001"
+      },
+      {
+        "name": "canonical_row_number",
+        "type": "int",
+        "example": "1"
+      },
+      {
+        "name": "loaded_at",
+        "type": "ts",
+        "example": "2023-01-08T23:59:59Z"
+      },
+      {
+        "name": "source_hash",
+        "type": "str",
+        "example": "4e642c316072938204e896ec288d97bb3bf309e459e7bb5de70bc24d8b41dcd0"
+      },
+      {
+        "name": "schema_version",
+        "type": "str",
+        "example": "DEMO-V2"
+      },
+      {
+        "name": "snapshot_id",
+        "type": "fk",
+        "example": "DEMO-SOURCE-2023-01",
+        "references": "D08.snapshot_id or E03.input_snapshot_id (by table)"
+      }
+    ]
+  },
+  "X_workcentre_activity": {
+    "table": "workcentre_activity",
+    "primary_key": [
+      "order_id"
+    ],
+    "fields": [
+      {
+        "name": "order_id",
+        "type": "fk",
+        "example": "DEMO-ORD-0000001",
+        "references": "D03.order_id"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "DEMO-P-ID1",
+        "references": "D16.plant_id"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2023-01"
+      },
+      {
+        "name": "standard_conversion_cost",
+        "type": "money",
+        "example": "1200.00000000"
+      },
+      {
+        "name": "actual_conversion_cost",
+        "type": "money",
+        "example": "1185.00000000"
+      },
+      {
+        "name": "workcentre_variance",
+        "type": "money",
+        "example": "-15.00000000"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      }
+    ]
+  },
+  "X_group_consolidation": {
+    "table": "group_consolidation",
+    "primary_key": [
+      "consolidation_id"
+    ],
+    "fields": [
+      {
+        "name": "consolidation_id",
+        "type": "str",
+        "example": "DEMO-GROUP-2023-01"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2023-01"
+      },
+      {
+        "name": "currency",
+        "type": "ccy",
+        "example": "USD"
+      },
+      {
+        "name": "external_revenue",
+        "type": "money",
+        "example": "683866.15200000"
+      },
+      {
+        "name": "external_cost_of_goods",
+        "type": "money",
+        "example": "440866.80000018"
+      },
+      {
+        "name": "internal_revenue_elimination",
+        "type": "money",
+        "example": "1197110.40000700"
+      },
+      {
+        "name": "internal_cogs_elimination",
+        "type": "money",
+        "example": "1197110.40000700"
+      },
+      {
+        "name": "opening_unrealized_profit",
+        "type": "money",
+        "example": "0E-8"
+      },
+      {
+        "name": "closing_unrealized_profit",
+        "type": "money",
+        "example": "46838.64000068"
+      },
+      {
+        "name": "external_freight_and_duty",
+        "type": "money",
+        "example": "4289.79200000"
+      },
+      {
+        "name": "sum_legal_gp",
+        "type": "money",
+        "example": "285548.19999370"
+      },
+      {
+        "name": "consolidated_gp",
+        "type": "money",
+        "example": "238709.55999982"
+      },
+      {
+        "name": "bridge_gp",
+        "type": "money",
+        "example": "238709.55999302"
+      },
+      {
+        "name": "reconciliation_difference",
+        "type": "money",
+        "example": "0.00000680"
+      },
+      {
+        "name": "rule_version",
+        "type": "str",
+        "example": "DEMO-GROUP-V2"
+      }
+    ]
+  },
+  "X_path_registry": {
+    "table": "path_registry",
+    "primary_key": [
+      "path_id"
+    ],
+    "fields": [
+      {
+        "name": "path_id",
+        "type": "str",
+        "example": "DEMO-PATH-0000001"
+      },
+      {
+        "name": "path_type",
+        "type": "str",
+        "example": "SALE"
+      },
+      {
+        "name": "source_event_id",
+        "type": "str",
+        "example": "DEMO-SALE-0000001"
+      },
+      {
+        "name": "batch_id",
+        "type": "fk?",
+        "example": "DEMO-B-0002952",
+        "references": "X_batch_master.batch_id",
+        "nullable_reason": "Structurally inapplicable for this event type (see README)."
+      },
+      {
+        "name": "root_rm_ipc",
+        "type": "fk",
+        "example": "DEMO-RM-001",
+        "references": "D15.ipc"
+      },
+      {
+        "name": "origin_plant",
+        "type": "fk",
+        "example": "DEMO-P-NL1",
+        "references": "D16.plant_id"
+      }
+    ]
+  },
+  "X_recognition_link": {
+    "table": "recognition_link",
+    "primary_key": [
+      "adjustment_id",
+      "evidence_type",
+      "evidence_key"
+    ],
+    "fields": [
+      {
+        "name": "adjustment_id",
+        "type": "fk",
+        "example": "DEMO-ADJ-0000001",
+        "references": "E04.adjustment_id"
+      },
+      {
+        "name": "evidence_type",
+        "type": "str",
+        "example": "MARKUP_VERSION"
+      },
+      {
+        "name": "evidence_key",
+        "type": "str",
+        "example": "DEMO-MV-0000002"
+      },
+      {
+        "name": "rule_version",
+        "type": "str",
+        "example": "DEMO-V1"
+      }
+    ]
+  },
+  "X_source_snapshot_membership": {
+    "table": "source_snapshot_membership",
+    "primary_key": [
+      "run_id",
+      "dataset_id"
+    ],
+    "fields": [
+      {
+        "name": "run_id",
+        "type": "fk",
+        "example": "DEMO-RUN-2023-01",
+        "references": "E03.run_id"
+      },
+      {
+        "name": "snapshot_id",
+        "type": "fk",
+        "example": "DEMO-SNAP-2023-01",
+        "references": "D08.snapshot_id or E03.input_snapshot_id (by table)"
+      },
+      {
+        "name": "dataset_id",
+        "type": "str",
+        "example": "D01"
+      },
+      {
+        "name": "as_of",
+        "type": "ts",
+        "example": "2023-02-03T11:00:00Z"
+      },
+      {
+        "name": "row_count",
+        "type": "int",
+        "example": "100"
+      },
+      {
+        "name": "membership_hash",
+        "type": "str",
+        "example": "d12862fdcc36d21875ca78243f0915769ea3e84aea37c24d4c0d9613f251f858"
+      },
+      {
+        "name": "selection_rule",
+        "type": "str",
+        "example": "loaded_at <= as_of"
+      }
+    ]
+  },
+  "X_shipment_event": {
+    "table": "shipment_event",
+    "primary_key": [
+      "event_id"
+    ],
+    "fields": [
+      {
+        "name": "event_id",
+        "type": "str",
+        "example": "DEMO-SHIP-0000001-SHIP"
+      },
+      {
+        "name": "shipment_id",
+        "type": "fk",
+        "example": "DEMO-SHIP-0000001",
+        "references": "D13.shipment_id"
+      },
+      {
+        "name": "event_type",
+        "type": "str",
+        "example": "SHIP"
+      },
+      {
+        "name": "event_date",
+        "type": "date",
+        "example": "2023-01-02"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "239.00000000"
+      },
+      {
+        "name": "uom",
+        "type": "str",
+        "example": "KG"
+      },
+      {
+        "name": "from_plant",
+        "type": "fk",
+        "example": "DEMO-P-NL1",
+        "references": "D16.plant_id"
+      },
+      {
+        "name": "to_plant",
+        "type": "fk",
+        "example": "DEMO-P-ID1",
+        "references": "D16.plant_id"
+      },
+      {
+        "name": "owner_entity",
+        "type": "fk",
+        "example": "DEMO-E-ID",
+        "references": "D16.entity_id"
+      },
+      {
+        "name": "billing_id",
+        "type": "fk",
+        "example": "DEMO-IC-0000001",
+        "references": "D13.billing_id or D20.billing_id"
+      },
+      {
+        "name": "receipt_id",
+        "type": "fk?",
+        "example": "DEMO-GR-0000002",
+        "references": "D04.receipt_id",
+        "nullable_reason": "Structurally inapplicable for this event type (see README)."
+      }
+    ]
+  },
+  "X_inventory_aging": {
+    "table": "inventory_aging",
+    "primary_key": [
+      "snapshot_id",
+      "batch_id"
+    ],
+    "fields": [
+      {
+        "name": "snapshot_id",
+        "type": "fk",
+        "example": "DEMO-SOH-2023-01",
+        "references": "D08.snapshot_id or E03.input_snapshot_id (by table)"
+      },
+      {
+        "name": "batch_id",
+        "type": "fk",
+        "example": "DEMO-B-0000002",
+        "references": "X_batch_master.batch_id"
+      },
+      {
+        "name": "ipc",
+        "type": "fk",
+        "example": "DEMO-RM-001",
+        "references": "D15.ipc"
+      },
+      {
+        "name": "plant_id",
+        "type": "fk",
+        "example": "DEMO-P-ID1",
+        "references": "D16.plant_id"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2023-01"
+      },
+      {
+        "name": "qty",
+        "type": "qty",
+        "example": "190.00000000"
+      },
+      {
+        "name": "uom",
+        "type": "str",
+        "example": "KG"
+      },
+      {
+        "name": "receipt_or_production_date",
+        "type": "date",
+        "example": "2023-01-05"
+      },
+      {
+        "name": "age_days",
+        "type": "int",
+        "example": "26"
+      }
+    ]
+  },
+  "X_forecast_actual_comparison": {
+    "table": "forecast_actual_comparison",
+    "primary_key": [
+      "plan_id"
+    ],
+    "fields": [
+      {
+        "name": "plan_id",
+        "type": "fk",
+        "example": "DEMO-PLAN-0000001",
+        "references": "D27.plan_id"
+      },
+      {
+        "name": "fg_ipc",
+        "type": "fk",
+        "example": "DEMO-FG-001",
+        "references": "D15.ipc"
+      },
+      {
+        "name": "destination_country",
+        "type": "str",
+        "example": "TH"
+      },
+      {
+        "name": "period",
+        "type": "month",
+        "example": "2023-01"
+      },
+      {
+        "name": "forecast_qty",
+        "type": "qty",
+        "example": "108.00000000"
+      },
+      {
+        "name": "actual_sales_qty",
+        "type": "qty",
+        "example": "108.00000000"
+      },
+      {
+        "name": "absolute_error",
+        "type": "qty",
+        "example": "0E-8"
+      },
+      {
+        "name": "covered",
+        "type": "bool",
+        "example": "true"
+      },
+      {
+        "name": "created_at",
+        "type": "ts",
+        "example": "2022-12-31T12:00:00Z"
+      }
+    ]
+  }
+}

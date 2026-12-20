@@ -1,0 +1,4 @@
+case_id,batch_id,receipt_date,quantity,unit_price,revision_april,revision_july
+SC-MIXED,SC-JAN,2025-01-01,50,120,0,0
+SC-MIXED,SC-APR,2025-04-01,100,150,30,0
+SC-MIXED,SC-JUL,2025-07-01,50,170,30,20

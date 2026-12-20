@@ -1,0 +1,4 @@
+case_id,shipment_id,event_id,event_date,event_type,qty_kg,expected_remaining_git
+SC-PARTIAL,SC-SHIP-1,S1,2025-06-28,SHIP,50,50
+SC-PARTIAL,SC-SHIP-1,S2,2025-06-30,RECEIPT,20,30
+SC-PARTIAL,SC-SHIP-1,S3,2025-07-04,RECEIPT,30,0

@@ -1,0 +1,2 @@
+case_id,entity,counterparty,net_sales,actual_gp,margin_rate,target_gp,adjustment_to_id,adjustment_to_nl,group_impact,approval_status
+SC-FIXED,ID,NL,1000,-52,0.074,74,126,-126,0,APPROVED_DEMO
