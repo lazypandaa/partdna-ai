@@ -1,5 +1,0 @@
-case_id,route_id,demand,capacity,qualified,compliance,revenue,manufacturing,logistics_duty,tax_rate,expected_after_tax_profit,expected_eligible
-SC-ROUTE,A,100,120,true,APPROVED_DEMO,100000,68000,7000,.17,20750,true
-SC-ROUTE,B,100,120,true,APPROVED_DEMO,100000,66000,11000,.22,17940,true
-SC-ROUTE,C,100,60,true,APPROVED_DEMO,100000,50000,10000,.17,33200,false
-SC-ROUTE,D,100,150,false,PENDING,100000,45000,10000,.17,37350,false

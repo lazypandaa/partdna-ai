@@ -1,5 +1,0 @@
-case_id,period,ipc,buyer,supplier,intercompany,markup_group,qty_kg,price,baseline,expected_tp_impact
-SC-SOURCE,2025-03,SC-RM-1,ID,EXTERNAL,false,,100,110,110,0
-SC-SOURCE,2025-04,SC-RM-1,ID,NL,true,05,40,150,120,1200
-SC-SOURCE,2025-04,SC-RM-1,ID,US,true,08,40,130,130,0
-SC-SOURCE,2025-04,SC-RM-1,ID,EXTERNAL,false,,20,110,110,0

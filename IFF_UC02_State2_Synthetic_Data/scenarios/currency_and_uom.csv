@@ -1,5 +1,0 @@
-case_id,entity,currency,price,price_unit,price_uom,transaction_qty,transaction_uom,kg_per_transaction_unit,usd_per_currency,expected_usd
-SC-FX-EUR,NL,EUR,150,100,KG,500,KG,1,1.10,825
-SC-FX-IDR,ID,IDR,250000,1,KG,2500,G,0.001,0.000064,40
-SC-FX-THB,TH,THB,90,1,KG,10,KG,1,0.028,25.2
-SC-FX-PHP,PH,PHP,100,1,KG,4,EA,2.5,0.017,17

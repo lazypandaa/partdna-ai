@@ -1,5 +1,0 @@
-request_id,ipc,seller,buyer,old_markup,proposed_markup,effective_from,status,approved_by,expected_active
-SC-REQ-1,SC-RM-1,NL,ID,0.2,0.5,2025-04-01,APPROVED_DEMO,SC-FIN,true
-SC-REQ-2,SC-RM-1,US,ID,0.2,0.35,2025-04-01,REJECTED,SC-TAX,false
-SC-REQ-3,SC-RM-2,NL,ID,0.5,0.3,2025-11-01,APPROVED_DEMO,SC-FIN,true
-SC-REQ-4,SC-RM-3,US,ID,0,0.2,2025-09-01,DRAFT,,false

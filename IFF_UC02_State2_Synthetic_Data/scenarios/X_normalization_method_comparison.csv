@@ -1,4 +1,0 @@
-case_id,phase,entity_id,ipc,period,method,baseline_unit_cost,current_unit_cost,eligible_quantity,quantity_basis,expected_impact,reference_impact,comparison_difference,approval_status
-SC-P1,P1,SC-ID,SC-FG-1,2025-04,ACC_PROXY,150,180,80,FG_SOLD,2400,2400,0,APPROVED_DEMO
-SC-P2,P2,SC-ID,SC-RM-1,2025-07,PRIOR_UNIT_PRICE_VARIANCE,120,150,60,RM_CONSUMED,1800,1800,0,APPROVED_DEMO
-SC-BOM,SHADOW,SC-ID,SC-FG-1,2025-04,BOM_WEIGHTED_RM,120,150,32,RM_IN_80_FG_SOLD,960,960,0,REVIEW

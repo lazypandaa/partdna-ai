@@ -1,4 +1,0 @@
-case_id,event_id,event_type,reference,qty,signed_revenue,signed_cogs
-SC-CREDIT,SC-SALE-1,SALE,,10,2000,1500
-SC-CREDIT,SC-CREDIT-1,RETURN,SC-SALE-1,-2,-400,-300
-SC-CREDIT,SC-CORR-1,REVERSAL,SC-CREDIT-1,2,400,300

@@ -1,4 +1,0 @@
-case_id,variance_type,planned_qty,actual_qty,standard_price,actual_price,expected_variance,tp_eligible
-SC-WC,WORK_CENTRE,10,10,120,128,80,false
-SC-NEG,RM_PRICE,10,10,120,108,-120,REVIEW
-SC-YIELD,RM_USAGE,100,105,120,120,600,false
